@@ -5166,7 +5166,7 @@ function openPlay() {
   $('pGo').onclick = () => startGame(CFG.side, CFG.level);
 }
 // ---------- shop: Telegram Stars via the chess3-pay server ----------
-const PAY_URL = 'https://chess3-pay.up.railway.app';
+const PAY_URL = 'https://chess3-pay-production.up.railway.app';
 const PAY = { me: null, items: null };
 const tgInit = () => (TG && TG.initData) || '';
 async function payPost(path, body) {
