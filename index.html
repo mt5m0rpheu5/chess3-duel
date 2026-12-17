@@ -272,6 +272,7 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 .sw2{width:44px;height:26px;border-radius:13px;background:#3a3350;position:relative;flex:none}.sw2::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .trow[aria-pressed=true] .sw2{background:var(--acc)}.trow[aria-pressed=true] .sw2::after{left:21px}
 .note{color:var(--mut);font-size:13px;margin:0}
+.pkw.supw,.pkw.tipw{gap:4px}.pkw.supw{background:linear-gradient(160deg,#fff7d6,#f0b429 60%,#c77d0a)}.pkw.tipw{background:linear-gradient(160deg,#e9e3ff,#9a86ff);color:#1d1440}.pkw svg{width:30px;height:30px}.pk.sup.on{border-color:#f0b429}.tips{display:flex;gap:8px;flex-wrap:wrap}.tips .btn{flex:1;min-width:72px}.pk .btn svg{width:16px;height:16px;color:#f0b429}.pk .btn.pri svg{color:#1c0f0c}.shmsg:empty{display:none}.shmsg{margin:0;font-size:14px;color:var(--mut);text-align:center}.shmsg.ok{color:#7bd88f}.supchip{display:flex;width:max-content;align-items:center;gap:4px;margin:10px auto 0;font-style:normal;font-size:13px;font-weight:700;color:#1c0f0c;background:#f0b429;border-radius:999px;padding:3px 10px}.supchip svg{width:14px;height:14px}
 .pk{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .pkw{width:96px;aspect-ratio:5/7;flex:none;border-radius:8px;background:linear-gradient(160deg,#fff3c8,#e2a92b);color:#3a2410;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-family:Outfit,sans-serif;padding:6px}.pkw b{font-size:15px;line-height:1.1}.pkw span{font-size:11px}
 .pk h3{margin:0 0 4px}.pk p{margin:0 0 10px;color:var(--mut);font-size:14px}.btn:disabled{opacity:.5;cursor:default}
@@ -5113,7 +5114,7 @@ function tabsFor(active) {
 function openHome() {
   gameOpen = false;
   const live = S && S.n > 0 && !S.over;
-  if (bgStop) bgStop(); scr.innerHTML = `<canvas class="hbg" id="hbg"></canvas><div class="home"><div class="logo"><b>Chess3: DUEL!</b><span>Trading card game</span></div>
+  if (bgStop) bgStop(); scr.innerHTML = `<canvas class="hbg" id="hbg"></canvas><div class="home"><div class="logo"><b>Chess3: DUEL!</b><span>Trading card game</span>${isSupporter() ? `<em class="supchip">${STAR}Supporter</em>` : ''}</div>
   <div class="hbtns">${live ? '<button class="hb pri" id="hRes">Resume game</button>' : ''}<button class="hb${live ? '' : ' pri'}" id="hPlay">Play<small>Bot, online and ranked</small></button></div></div>`;
   scr.classList.add('on'); menuBg($('hbg'));
   if (live) $('hRes').onclick = closeScr;
@@ -5164,10 +5165,54 @@ function openPlay() {
   bindOpts('pSide', v => { CFG.side = v; saveCfg(); }); bindOpts('pLvl', v => { CFG.level = +v; saveCfg(); });
   $('pGo').onclick = () => startGame(CFG.side, CFG.level);
 }
-function openShop() {
-  scr.innerHTML = `<div class="set">${scrHead('Shop', 'root')}<div class="pk"><div class="pkw"><b>Legendary Light</b><span>Booster pack</span></div><div><h3>Legendary Light Booster</h3><p>5 cards. Any card can show up at any rarity.</p><button class="btn" disabled>Coming soon</button></div></div><p class="note">Packs will be bought here. For now every card in the deck is already in your collection.</p></div>`;
-  scr.classList.add('on'); $('sBack').onclick = openHome; tabsFor('shop');
+// ---------- shop: Telegram Stars via the chess3-pay server ----------
+const PAY_URL = 'https://chess3-pay.up.railway.app';
+const PAY = { me: null, items: null };
+const tgInit = () => (TG && TG.initData) || '';
+async function payPost(path, body) {
+  const r = await fetch(PAY_URL + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Shop is offline, try again soon');
+  return j;
 }
+async function payRefresh() {
+  if (!tgInit()) return null;
+  try { PAY.me = await payPost('/api/me', { initData: tgInit() }); } catch (e) { return null; }
+  try { localStorage.setItem('c3sup', PAY.me.supporter ? '1' : '0'); } catch (e) {}
+  return PAY.me;
+}
+const isSupporter = () => (PAY.me ? PAY.me.supporter : (() => { try { return localStorage.getItem('c3sup') === '1'; } catch (e) { return false; } })());
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/></svg>';
+function shopMsg(t, ok) { PAY.msg = [t, ok]; const m = $('shMsg'); if (m) { m.textContent = t; m.className = 'shmsg' + (ok ? ' ok' : ''); } }
+async function buy(sku, btn) {
+  if (!tgInit() || !TG.openInvoice) { shopMsg('Open Chess3 Duel inside Telegram to buy with Stars.'); return; }
+  btn.disabled = true; shopMsg('Opening Telegram payment...');
+  try {
+    const { link } = await payPost('/api/invoice', { initData: tgInit(), sku });
+    TG.openInvoice(link, async status => {
+      btn.disabled = false;
+      if (status === 'paid') {
+        haptic('ok'); shopMsg(sku === 'supporter' ? 'Thank you! Your supporter badge is on.' : 'Thank you for the tip!', true);
+        for (let i = 0; i < 5; i++) { await new Promise(r => setTimeout(r, 1200)); const me = await payRefresh(); if (me && (sku !== 'supporter' || me.supporter)) break; }
+        if ($('shSup')) renderShop();
+      } else if (status === 'failed') shopMsg('The payment did not go through.');
+      else shopMsg('');
+    });
+  } catch (e) { btn.disabled = false; shopMsg(e.message); }
+}
+function renderShop() {
+  const sup = isSupporter(), until = PAY.me && PAY.me.supporterUntil ? new Date(PAY.me.supporterUntil * 1000).toLocaleDateString() : '';
+  scr.innerHTML = `<div class="set">${scrHead('Shop', 'root')}
+  <div class="pk sup${sup ? ' on' : ''}" id="shSup"><div class="pkw supw">${STAR}<b>Supporter</b><span>Monthly badge</span></div><div><h3>Supporter badge</h3><p>${sup ? `Active${until ? ' until ' + until : ''}. Thank you for keeping Chess3 Duel going!` : 'A gold star next to your name and our thanks. 100 Stars a month, cancel any time in Telegram.'}</p>${sup ? '' : `<button class="btn pri" data-sku="supporter">${STAR}100 a month</button>`}</div></div>
+  <div class="pk"><div class="pkw tipw">${STAR}<b>Tip jar</b><span>Support the game</span></div><div><h3>Tip the developer</h3><p>Chess3 Duel is made by one person. Tips unlock nothing, they just help a lot.</p><div class="tips"><button class="btn" data-sku="tip50">${STAR}50</button><button class="btn" data-sku="tip100">${STAR}100</button><button class="btn" data-sku="tip250">${STAR}250</button></div></div></div>
+  <p class="shmsg" id="shMsg" role="status"></p>
+  <div class="pk"><div class="pkw"><b>Legendary Light</b><span>Booster pack</span></div><div><h3>Legendary Light Booster</h3><p>5 cards. Any card can show up at any rarity.</p><button class="btn" disabled>Coming soon</button></div></div>
+  <p class="note">Paid with Telegram Stars. Payment help: send /paysupport to @Chess3DuelBot. Terms: /terms.</p></div>`;
+  scr.classList.add('on'); $('sBack').onclick = openHome; tabsFor('shop');
+  scr.querySelectorAll('[data-sku]').forEach(b => { b.onclick = () => buy(b.dataset.sku, b); });
+  if (PAY.msg) shopMsg(PAY.msg[0], PAY.msg[1]);
+}
+function openShop() { PAY.msg = null; renderShop(); payRefresh().then(me => { if (me && $('shSup')) renderShop(); }); }
 let gameOpen = false;
 
 // ---------- start ----------
@@ -5184,6 +5229,7 @@ function start(data) {
 window.claude?.hot?.snapshot?.(() => ({ ...S, fen: g.fen() }));
 const TG = window.Telegram && window.Telegram.WebApp;
 if (TG) { try { TG.ready(); TG.expand(); TG.disableVerticalSwipes && TG.disableVerticalSwipes(); TG.setHeaderColor && TG.setHeaderColor('#1c1829'); TG.setBackgroundColor && TG.setBackgroundColor('#1c1829'); document.body.classList.add('full'); } catch (e) {} }
+if (TG) setTimeout(() => payRefresh(), 800);
 let AC = null;
 function sfx(k) {
   if (!CFG.sound) return;
