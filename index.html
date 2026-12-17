@@ -5388,10 +5388,10 @@ function recordGame(over) {
 }
 // ----- packs screen (also shown at the top of the Shop)
 const bfmt = n => (Math.round(n * 10) / 10).toString();
-const packHero = () => `<div class="pkhero"><h3>Legendary Light</h3><div class="pkrow"><div class="pkcol"><div id="pkH">${packHTML()}</div>
-  <p class="pkfine">3 cards per pack. Earn packs by playing: a win gives 2 pack points, a draw 1, a loss half a point. ${PACK_PTS} points make a pack.</p></div>
+const packHero = () => `<div class="pkhero"><h3>Legendary Light</h3><div class="pkrow"><div class="pkcol"><div id="pkH">${packHTML()}</div></div>
   <div class="pkside"><p class="pkn"><b>${PROF.packs}</b> pack${PROF.packs === 1 ? '' : 's'} ready</p><div class="ppb"><i style="width:${PROF.pts / PACK_PTS * 100}%"></i></div><p class="pkpt">${bfmt(PROF.pts)} / ${PACK_PTS} points to the next pack</p>
   <button class="btn pri" id="pkOpen"${PROF.packs ? '' : ' disabled'}>${PROF.packs ? 'Open a pack' : 'Play to earn packs'}</button><button class="btn" id="pkOdds">Odds</button></div></div>
+  <p class="pkfine">3 cards per pack. Earn packs by playing: a win gives 2 pack points, a draw 1, a loss half a point. ${PACK_PTS} points make a pack.</p>
   <div id="pkOd" hidden><table class="oddt"><tr><th>Card</th><th>C</th><th>R</th><th>SR</th><th>UR</th></tr>${BODDS.map((s, i) => `<tr><td>${i + 1}</td>${[1, 2, 3, 4].map(r => `<td>${(s.find(x => x[0] === r) || [0, 0])[1]}%</td>`).join('')}</tr>`).join('')}</table><p class="pkfine" style="margin-top:6px">Every pack has the same odds. Paid packs are coming later and will show their odds too.</p></div></div>`;
 function bindHero() {
   const h = $('pkH'); if (!h) return; bTilt(h, h.firstElementChild);
