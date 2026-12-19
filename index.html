@@ -5471,7 +5471,7 @@ async function buy(sku, btn) {
 }
 function renderShop() {
   const sup = isSupporter(), until = PAY.me && PAY.me.supporterUntil ? new Date(PAY.me.supporterUntil * 1000).toLocaleDateString() : '';
-  scr.innerHTML = `<div class="set">${scrHead('Shop', 'root')}${packHero()}<button class="btn" id="shColl">My collection · ${ownedCount()} / ${BCARDS.length * BRMAX} rarity cards</button>
+  scr.innerHTML = `<div class="set">${scrHead('Shop', 'root')}${packHero()}<button class="btn" id="shColl">My collection · ${ownedCards()} / ${BCARDS.length} cards</button>
   <div class="pk sup${sup ? ' on' : ''}" id="shSup"><div class="pkw supw">${STAR}<b>Supporter</b><span>Monthly badge</span></div><div><h3>Supporter badge</h3><p>${sup ? `Active${until ? ' until ' + until : ''}. Thank you for keeping Chess3 X DUEL! going!` : 'A gold star next to your name and our thanks. 100 Stars a month, cancel any time in Telegram.'}</p>${sup ? '' : `<button class="btn pri" data-sku="supporter">${STAR}100 a month</button>`}</div></div>
   <div class="pk"><div class="pkw tipw">${STAR}<b>Tip jar</b><span>Support the game</span></div><div><h3>Tip the developer</h3><p>Chess3 X DUEL! is made by one person. Tips unlock nothing, they just help a lot.</p><div class="tips"><button class="btn" data-sku="tip50">${STAR}50</button><button class="btn" data-sku="tip100">${STAR}100</button><button class="btn" data-sku="tip250">${STAR}250</button></div></div></div>
   <p class="shmsg" id="shMsg" role="status"></p>
@@ -5513,6 +5513,7 @@ const rarestOwned = id => { for (let r = BRMAX; r >= 1; r--) if (vcount(id, r) >
 const activeR = id => { const c = +ACT[id]; if (c >= 1 && c <= BRMAX && vcount(id, c) > 0) return c; return rarestOwned(id) || 1; };
 function cardImg(id) { return imgOf(id, activeR(id)); }
 const ownedCount = () => BCARDS.reduce((n, c) => n + ownedR(c.id).length, 0);
+const ownedCards = () => BCARDS.filter(c => ownedR(c.id).length > 0).length; // distinct cards owned in any rarity
 const saveAct = () => bsv('c3act', ACT);
 function addVariant(id, r) { const before = rarestOwned(id); COLL[vkey(id, r)] = (COLL[vkey(id, r)] || 0) + 1; if (!before || r > before) ACT[id] = r; }
 const saveProf = () => bsv('c3prof', PROF);
@@ -5560,7 +5561,7 @@ function openPacks() {
   bgmPlay('packs');
   const own = ownedCount();
   scr.innerHTML = `<div class="set">${scrHead('Packs')}${packHero()}
-  <p class="lab" style="margin:0">Collection · ${own} / ${BCARDS.length * BRMAX} rarity cards</p>
+  <p class="lab" style="margin:0">Collection · ${ownedCards()} / ${BCARDS.length} cards</p>
   <div class="colg">${BCARDS.map(c => { const ar = activeR(c.id), cnt = vcount(c.id, ar), any = ownedR(c.id).length > 0; return `<button class="${any ? '' : 'no'}" data-c="${c.id}" aria-label="${besc(c.name)}"><img src="${imgOf(c.id, ar)}" alt="" loading="lazy">${cnt ? `<span>${BRL[ar]} ×${cnt}</span>` : ''}</button>`; }).join('')}</div></div>`;
   scr.classList.add('on'); $('sBack').onclick = openShop; tabsFor('shop'); bindHero();
   scr.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { const c = BCARDS.find(c => c.id === b.dataset.c); if (c) { pko(); bZoom(c, true, false, true); } }; });
@@ -5705,7 +5706,7 @@ function openProfile() {
   <div class="stg"><div><b>${PROF.w}</b><span>Wins</span></div><div><b>${PROF.l}</b><span>Losses</span></div><div><b>${PROF.d}</b><span>Draws</span></div><div><b>${wr}%</b><span>Win rate</span></div></div>
   <div class="lvrow">${LV.map(n => { const L = PROF.lv[n] || { w: 0, l: 0, d: 0 }; return `<span>${n}: ${L.w}-${L.l}-${L.d}</span>`; }).join('')}<span>Best streak ${PROF.best}</span></div>
   <p class="lab" style="margin:0">Packs</p>
-  <div class="hpk" id="pfPk">${packHTML()}<div style="flex:1"><b>${PROF.packs} ready · ${PROF.opened} opened</b><small>${own} / ${BCARDS.length * BRMAX} rarity cards collected · ${PROF.pulls[3]} SR · ${PROF.pulls[4]} UR</small><div class="ppb"><i style="width:${PROF.pts / PACK_PTS * 100}%"></i></div><small>${bfmt(PROF.pts)} / ${PACK_PTS} points to the next pack</small></div></div>
+  <div class="hpk" id="pfPk">${packHTML()}<div style="flex:1"><b>${PROF.packs} ready · ${PROF.opened} opened</b><small>${ownedCards()} / ${BCARDS.length} cards collected · ${PROF.pulls[3]} SR · ${PROF.pulls[4]} UR</small><div class="ppb"><i style="width:${PROF.pts / PACK_PTS * 100}%"></i></div><small>${bfmt(PROF.pts)} / ${PACK_PTS} points to the next pack</small></div></div>
   <p class="lab" style="margin:0">Accolades · ${ac.filter(a => a[3]).length} / ${ac.length}</p>
   <div class="acg">${ac.map(a => `<div class="${a[3] ? 'got' : ''}"><i>${a[0]}</i><span><b>${a[1]}</b><small>${a[2]}</small></span></div>`).join('')}</div>
   <p class="lab" style="margin:0">Friends</p>
