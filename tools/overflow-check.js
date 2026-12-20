@@ -38,6 +38,8 @@ const check = () => {
     await run('settings pieces', () => p.click('[data-s="pieces"]'));
     await run('settings game', () => p.click('[data-s="game"]'));
     await run('settings audio', () => p.click('[data-s="audio"]'));
+    await run('credits', () => p.click('#sCred'));
+    await run('settings audio again', () => p.click('#sBack'));
     await run('profile', async () => { await tab('play'); await p.click('#hPf'); });
     const openOne = async () => { await p.waitForTimeout(300); await p.keyboard.press('Enter'); await p.waitForTimeout(1900); await p.click('#pkSkip', { delay: 800 }); await p.waitForTimeout(500); };
     await run('pack results', async () => { await p.click('#sBack'); await p.click('#hPk'); await openOne(); });
