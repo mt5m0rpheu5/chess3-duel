@@ -6231,7 +6231,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 /* ---------- cloud: check-in, cloud save, crash reports, Help & support ---------- */
 // Talks to the chess3-pay server (PAY_URL). Only runs inside Telegram, where initData proves who the player is.
 const GAME_VERSION = '2026.12.20';
-const CLOUD = { rev: 0, pushed: null, at: 0, busy: false, ok: false, banned: false, sent: 0, seen: new Set() };
+const CSRV = { rev: 0, pushed: null, at: 0, busy: false, ok: false, banned: false, sent: 0, seen: new Set() };
 const C_SKIP = new Set(['c3sup', 'c3sync']);
 const cMeta = () => { try { return JSON.parse(localStorage.getItem('c3sync') || '{}') || {}; } catch (e) { return {}; } };
 const cSetMeta = m => { try { localStorage.setItem('c3sync', JSON.stringify(m)); } catch (e) {} };
@@ -6262,27 +6262,27 @@ function cApply(save) {
     return true;
   } catch (e) { return false; }
 }
-async function cloudPush(keepalive) {
-  if (!tgInit() || !CLOUD.ok || CLOUD.busy) return;
+async function srvPush(keepalive) {
+  if (!tgInit() || !CSRV.ok || CSRV.busy) return;
   const data = cSnapshot(), json = cOrdered(data);
-  if (json === CLOUD.pushed) return;
-  CLOUD.busy = true;
+  if (json === CSRV.pushed) return;
+  CSRV.busy = true;
   try {
-    const r = await cPost('/api/save', { baseRev: CLOUD.rev, data }, keepalive);
+    const r = await cPost('/api/save', { baseRev: CSRV.rev, data }, keepalive);
     if (r.conflict && r.save) { cApply(r.save); return; }
-    if (r.ok) { CLOUD.rev = r.rev; CLOUD.pushed = json; CLOUD.at = Date.now(); cSetMeta({ rev: r.rev }); }
-  } catch (e) {} finally { CLOUD.busy = false; }
+    if (r.ok) { CSRV.rev = r.rev; CSRV.pushed = json; CSRV.at = Date.now(); cSetMeta({ rev: r.rev }); }
+  } catch (e) {} finally { CSRV.busy = false; }
 }
-async function cloudHello() {
+async function srvHello() {
   if (!tgInit()) return;
   try {
     const meta = cMeta();
     const r = await cPost('/api/hello', { platform: cPlatform(), version: GAME_VERSION, rev: meta.rev || 0, local: cHasLocal() });
-    CLOUD.ok = true; CLOUD.banned = !!r.banned; CLOUD.rev = meta.rev || 0;
+    CSRV.ok = true; CSRV.banned = !!r.banned; CSRV.rev = meta.rev || 0;
     if (r.save && cApply(r.save)) return;
-    if (r.save) CLOUD.rev = r.save.rev;
-    if (CLOUD.banned) cBanned();
-    cloudPush();
+    if (r.save) CSRV.rev = r.save.rev;
+    if (CSRV.banned) cBanned();
+    srvPush();
   } catch (e) {}
 }
 function cBanned() {
@@ -6303,10 +6303,10 @@ function cContext() {
   return c;
 }
 function cReportError(message, where, stack) {
-  if (!tgInit() || CLOUD.sent >= 10) return;
+  if (!tgInit() || CSRV.sent >= 10) return;
   const key = message + '|' + where;
-  if (CLOUD.seen.has(key)) return;
-  CLOUD.seen.add(key); CLOUD.sent++;
+  if (CSRV.seen.has(key)) return;
+  CSRV.seen.add(key); CSRV.sent++;
   cPost('/api/error', { version: GAME_VERSION, platform: cPlatform(), message: String(message).slice(0, 500), where: String(where || '').slice(0, 200), stack: String(stack || '').slice(0, 4000), context: cContext() }).catch(() => {});
 }
 window.addEventListener('error', e => cReportError(e.message || 'error', e.filename ? `${(e.filename.split('/').pop() || 'page')}:${e.lineno}:${e.colno}` : '', e.error && e.error.stack));
@@ -6317,7 +6317,7 @@ const cEvent = (type, data) => { if (tgInit()) cPost('/api/event', { type, data 
   recordGame = function (over) {
     const out = rg.apply(this, arguments);
     try { const t = (over.h + ' ' + over.p).toLowerCase(); cEvent('game_end', { result: /you win/.test(t) ? 'w' : /bot wins|you resigned/.test(t) ? 'l' : 'd', moves: S.n || 0, level: S.level || 1 }); } catch (e) {}
-    setTimeout(() => cloudPush(), 500);
+    setTimeout(() => srvPush(), 500);
     return out;
   };
 }
@@ -6325,14 +6325,14 @@ const cEvent = (type, data) => { if (tgInit()) cPost('/api/event', { type, data 
   const op = openPack;
   openPack = function () {
     const before = PROF.opened, out = op.apply(this, arguments);
-    try { if (PROF.opened > before) { cEvent('pack_open', { no: PROF.opened }); setTimeout(() => cloudPush(), 4000); } } catch (e) {}
+    try { if (PROF.opened > before) { cEvent('pack_open', { no: PROF.opened }); setTimeout(() => srvPush(), 4000); } } catch (e) {}
     return out;
   };
 }
 if (TG && tgInit()) {
-  setTimeout(cloudHello, 300);
-  setInterval(() => cloudPush(), 20000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(true); });
+  setTimeout(srvHello, 300);
+  setInterval(() => srvPush(), 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') srvPush(true); });
 }
 
 // Settings > Help tab
@@ -6340,7 +6340,7 @@ const C_CATS = [['bug', 'Bug or freeze'], ['progress', 'Lost progress'], ['rules
 let cCat = 'bug';
 function helpBody() {
   const inTg = !!tgInit();
-  const saved = CLOUD.at ? `Last backed up ${new Date(CLOUD.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : CLOUD.ok ? 'Backed up on this account' : 'Not backed up yet';
+  const saved = CSRV.at ? `Last backed up ${new Date(CSRV.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : CSRV.ok ? 'Backed up on this account' : 'Not backed up yet';
   return `<div class="chelp">
   <p class="lab">Report a problem</p>
   <div class="opts cwrap" id="cCat">${C_CATS.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cCat}">${l}</button>`).join('')}</div>
@@ -6372,7 +6372,7 @@ function bindHelp() {
   $('cChat').onclick = () => cOpenBot('support');
   $('cLearn').onclick = () => cOpenBot('learn');
   $('cPriv').onclick = () => { const u = new URL('privacy.html', location.href).href; try { if (TG && TG.openLink) return TG.openLink(u); } catch (e) {} window.open(u, '_blank'); };
-  if ($('cSave')) $('cSave').onclick = async () => { CLOUD.pushed = null; if ($('cSaveT')) $('cSaveT').textContent = 'Backing up…'; await cloudPush(); if ($('cSaveT')) $('cSaveT').textContent = CLOUD.at ? 'Backed up just now.' : "Couldn't reach the server. Try again later."; };
+  if ($('cSave')) $('cSave').onclick = async () => { CSRV.pushed = null; if ($('cSaveT')) $('cSaveT').textContent = 'Backing up…'; await srvPush(); if ($('cSaveT')) $('cSaveT').textContent = CSRV.at ? 'Backed up just now.' : "Couldn't reach the server. Try again later."; };
 }
 {
   const st = document.createElement('style');
