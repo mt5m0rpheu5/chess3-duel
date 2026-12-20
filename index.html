@@ -5385,10 +5385,11 @@ function openHome() {
 function scrHead(title) { const lb = document.getElementById('lsn'); if (lb) lb.remove(); return `<div class="sh"><h2>${title}</h2><button class="ib sbk" id="sBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>`; }
 function openSettings(tab) {
   const B = BOARDS.find(b => b.id === CFG.board) || BOARDS[0];
-  const tabs = [['board', 'Board'], ['pieces', 'Pieces'], ['game', 'Game'], ['audio', 'Audio']];
+  const tabs = [['board', 'Board'], ['pieces', 'Pieces'], ['game', 'Game'], ['audio', 'Audio'], ['help', 'Help']];
   let body = '';
   if (tab === 'board') body = `<div class="prev">${miniBoard(B, CFG.pieces)}</div><div class="grid">${BOARDS.map(b => `<button class="tile" data-b="${b.id}" aria-pressed="${b.id === CFG.board}">${miniBoard(b, CFG.pieces, 'tiny')}<span>${b.n}</span></button>`).join('')}</div><p class="note">More boards will come from the board designer.</p>`;
   else if (tab === 'pieces') body = `<div class="prev">${miniBoard(B, CFG.pieces)}</div><div class="plist">${PSETS.map(p => `<button class="prow" data-p="${p.id}" aria-pressed="${p.id === CFG.pieces}"><span class="pv">${['k', 'q', 'r', 'b', 'n', 'p'].map(t => pieceSvg('w', t, p.id)).join('')}${['k', 'q'].map(t => pieceSvg('b', t, p.id)).join('')}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')}</div>`;
+  else if (tab === 'help') body = helpBody();
   else if (tab === 'audio') body = `<div class="tg2">${[['music', 'Background music', 'Looping music for menu, battle, packs, shop and tutorial'], ['sound', 'Sound effects', 'Short sounds for moves, cards and game end']].map(([k, n, d]) => `<button class="trow" data-t="${k}" aria-pressed="${!!CFG[k]}"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span><i class="sw2"></i></button>`).join('')}</div>
   <div class="volrow"><label for="sMvol"><b>Music volume</b><span id="sMvolV">${Math.round((+CFG.mvol || 0) * 100)}%</span></label><input id="sMvol" type="range" min="0" max="100" step="1" value="${Math.round((+CFG.mvol || 0) * 100)}"></div>
   <div class="volrow"><label for="sSvol"><b>Sound effects volume</b><span id="sSvolV">${Math.round((+CFG.svol || 0) * 100)}%</span></label><input id="sSvol" type="range" min="0" max="100" step="1" value="${Math.round((+CFG.svol || 0) * 100)}"></div>
@@ -5401,6 +5402,7 @@ function openSettings(tab) {
   scr.classList.add('on'); tabsFor('set');
   $('sBack').onclick = () => { if (gameOpen) { gameOpen = false; closeScr(); } else openHome(); };
   scr.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSettings(b.dataset.s));
+  if (tab === 'help') bindHelp();
   scr.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { CFG.board = b.dataset.b; saveCfg(); applyCfg(); openSettings('board'); });
   scr.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { CFG.pieces = b.dataset.p; saveCfg(); applyCfg(); openSettings('pieces'); });
   scr.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { CFG[b.dataset.t] = !CFG[b.dataset.t]; saveCfg(); applyCfg(); if (b.dataset.t === 'music' || b.dataset.t === 'sound') applyAudioCfg(); b.setAttribute('aria-pressed', !!CFG[b.dataset.t]); });
@@ -5817,6 +5819,161 @@ const SAVEK = 'c3game';
 function loadSave() { try { const v = JSON.parse(localStorage.getItem(SAVEK) || 'null'); return v && v.fen && v.x && v.cards && !v.over && !v.sandbox ? v : {}; } catch (e) { return {}; } }
 setInterval(() => { try { if (!started || !S) return; if (S.over || S.sandbox || S.puz || S.n === 0) { if (S.over) localStorage.removeItem(SAVEK); return; } localStorage.setItem(SAVEK, JSON.stringify({ ...S, fen: g.fen() })); } catch (e) {} }, 2000);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? loadSave());
+
+/* ---------- cloud: check-in, cloud save, crash reports, Help & support ---------- */
+// Talks to the chess3-pay server (PAY_URL). Only runs inside Telegram, where initData proves who the player is.
+const GAME_VERSION = '2026.12.20';
+const CLOUD = { rev: 0, pushed: null, at: 0, busy: false, ok: false, banned: false, sent: 0, seen: new Set() };
+const C_SKIP = new Set(['c3sup', 'c3sync']);
+const cMeta = () => { try { return JSON.parse(localStorage.getItem('c3sync') || '{}') || {}; } catch (e) { return {}; } };
+const cSetMeta = m => { try { localStorage.setItem('c3sync', JSON.stringify(m)); } catch (e) {} };
+const cPlatform = () => (TG && TG.platform) || 'browser';
+function cSnapshot() {
+  const out = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^c3[a-z0-9_]{0,30}$/.test(k) && !C_SKIP.has(k)) out[k] = localStorage.getItem(k); } } catch (e) {}
+  return out;
+}
+const cOrdered = o => JSON.stringify(Object.keys(o).sort().reduce((a, k) => (a[k] = o[k], a), {}));
+const cHasLocal = () => { try { return !!localStorage.getItem('c3prof') || Object.keys(JSON.parse(localStorage.getItem('c3coll') || '{}')).length > 0; } catch (e) { return false; } };
+async function cPost(path, body, keepalive) {
+  const r = await fetch(PAY_URL + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tgInit(), ...body }), keepalive: !!keepalive });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  return j;
+}
+// Replace this device's progress with a server copy (new phone, or a restore/grant from the admin page), then reload.
+function cApply(save) {
+  try {
+    if (sessionStorage.getItem('c3applied') === String(save.rev)) return false;
+    sessionStorage.setItem('c3applied', String(save.rev));
+    const keep = new Set(Object.keys(save.data));
+    for (const k of Object.keys(cSnapshot())) if (!keep.has(k)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(save.data)) localStorage.setItem(k, v);
+    cSetMeta({ rev: save.rev });
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+async function cloudPush(keepalive) {
+  if (!tgInit() || !CLOUD.ok || CLOUD.busy) return;
+  const data = cSnapshot(), json = cOrdered(data);
+  if (json === CLOUD.pushed) return;
+  CLOUD.busy = true;
+  try {
+    const r = await cPost('/api/save', { baseRev: CLOUD.rev, data }, keepalive);
+    if (r.conflict && r.save) { cApply(r.save); return; }
+    if (r.ok) { CLOUD.rev = r.rev; CLOUD.pushed = json; CLOUD.at = Date.now(); cSetMeta({ rev: r.rev }); }
+  } catch (e) {} finally { CLOUD.busy = false; }
+}
+async function cloudHello() {
+  if (!tgInit()) return;
+  try {
+    const meta = cMeta();
+    const r = await cPost('/api/hello', { platform: cPlatform(), version: GAME_VERSION, rev: meta.rev || 0, local: cHasLocal() });
+    CLOUD.ok = true; CLOUD.banned = !!r.banned; CLOUD.rev = meta.rev || 0;
+    if (r.save && cApply(r.save)) return;
+    if (r.save) CLOUD.rev = r.save.rev;
+    if (CLOUD.banned) cBanned();
+    cloudPush();
+  } catch (e) {}
+}
+function cBanned() {
+  ov.innerHTML = `<div class="dlg"><h2>Account suspended</h2><p>This account can't play Chess3 right now. If you think this is a mistake, message @Chess3DuelBot and the developer will look at it.</p><button class="btn pri" id="cbSup">Message support</button></div>`;
+  ov.classList.add('on');
+  $('cbSup').onclick = () => cOpenBot('support');
+}
+function cOpenBot(start) {
+  const url = 'https://t.me/Chess3DuelBot' + (start ? '?start=' + start : '');
+  try { if (TG && TG.openTelegramLink) return TG.openTelegramLink(url); } catch (e) {}
+  window.open(url, '_blank');
+}
+// What the game looked like when something went wrong, for crash reports and bug reports.
+function cContext() {
+  const c = { version: GAME_VERSION, platform: cPlatform() };
+  try { const h = document.querySelector('#scr.on h2'); c.screen = h ? h.textContent.slice(0, 60) : (started ? 'board' : 'loading'); } catch (e) {}
+  try { if (started && S && g) { c.fen = g.fen(); c.n = S.n; c.side = S.side; c.level = S.level; c.mode = S.puz ? 'puzzle' : S.sandbox ? 'sandbox' : 'bot'; if (S.cards) c.cards = ['w', 'b'].map(s => S.cards[s] ? `${s}: hand ${S.cards[s].hand.join(',')} | deck ${S.cards[s].deck.length} | grave ${S.cards[s].grave.length}` : '').join(' / '); if (S.over) c.over = S.over.h; } } catch (e) {}
+  return c;
+}
+function cReportError(message, where, stack) {
+  if (!tgInit() || CLOUD.sent >= 10) return;
+  const key = message + '|' + where;
+  if (CLOUD.seen.has(key)) return;
+  CLOUD.seen.add(key); CLOUD.sent++;
+  cPost('/api/error', { version: GAME_VERSION, platform: cPlatform(), message: String(message).slice(0, 500), where: String(where || '').slice(0, 200), stack: String(stack || '').slice(0, 4000), context: cContext() }).catch(() => {});
+}
+window.addEventListener('error', e => cReportError(e.message || 'error', e.filename ? `${(e.filename.split('/').pop() || 'page')}:${e.lineno}:${e.colno}` : '', e.error && e.error.stack));
+window.addEventListener('unhandledrejection', e => { const r = e.reason; cReportError('Unhandled promise: ' + (r && r.message || r), '', r && r.stack); });
+const cEvent = (type, data) => { if (tgInit()) cPost('/api/event', { type, data }).catch(() => {}); };
+{
+  const rg = recordGame;
+  recordGame = function (over) {
+    const out = rg.apply(this, arguments);
+    try { const t = (over.h + ' ' + over.p).toLowerCase(); cEvent('game_end', { result: /you win/.test(t) ? 'w' : /bot wins|you resigned/.test(t) ? 'l' : 'd', moves: S.n || 0, level: S.level || 1 }); } catch (e) {}
+    setTimeout(() => cloudPush(), 500);
+    return out;
+  };
+}
+{
+  const op = openPack;
+  openPack = function () {
+    const before = PROF.opened, out = op.apply(this, arguments);
+    try { if (PROF.opened > before) { cEvent('pack_open', { no: PROF.opened }); setTimeout(() => cloudPush(), 4000); } } catch (e) {}
+    return out;
+  };
+}
+if (TG && tgInit()) {
+  setTimeout(cloudHello, 300);
+  setInterval(() => cloudPush(), 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(true); });
+}
+
+// Settings > Help tab
+const C_CATS = [['bug', 'Bug or freeze'], ['progress', 'Lost progress'], ['rules', 'Card rules question'], ['pay', 'Payment'], ['idea', 'Idea'], ['other', 'Other']];
+let cCat = 'bug';
+function helpBody() {
+  const inTg = !!tgInit();
+  const saved = CLOUD.at ? `Last backed up ${new Date(CLOUD.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : CLOUD.ok ? 'Backed up on this account' : 'Not backed up yet';
+  return `<div class="chelp">
+  <p class="lab">Report a problem</p>
+  <div class="opts cwrap" id="cCat">${C_CATS.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cCat}">${l}</button>`).join('')}</div>
+  <textarea id="cTxt" rows="4" maxlength="3000" placeholder="What happened? What did you expect?" ${inTg ? '' : 'disabled'}></textarea>
+  <button class="btn pri" id="cSend" ${inTg ? '' : 'disabled'}>Send report</button>
+  <p class="note"><i>${inTg ? 'Your game version and the current board are sent with the report. We reply in your chat with @Chess3DuelBot.' : 'Open the game in Telegram to send a report.'}</i></p>
+  <p class="cmsg" id="cMsg" role="status"></p>
+  <p class="lab">Other help</p>
+  <div class="tg2">
+    <button class="trow" id="cChat"><span><b>Chat with support</b><small>Opens @Chess3DuelBot, where the developer replies</small></span></button>
+    <button class="trow" id="cLearn"><span><b>How cards work</b><small>A 3-step tour in the bot chat</small></span></button>
+    <button class="trow" id="cSave" ${inTg ? '' : 'disabled'}><span><b>Cloud save</b><small id="cSaveT">${inTg ? saved + '. Tap to back up now.' : 'Only in Telegram'}</small></span></button>
+    <button class="trow" id="cPriv"><span><b>Privacy</b><small>What we keep and how to delete it (send /deleteme to the bot)</small></span></button>
+  </div>
+  <p class="note"><i>Game version ${GAME_VERSION}</i></p>
+</div>`;
+}
+function bindHelp() {
+  bindOpts('cCat', v => { cCat = v; });
+  const msg = t => { const m = $('cMsg'); if (m) m.textContent = t; };
+  if ($('cSend')) $('cSend').onclick = async () => {
+    const t = $('cTxt').value.trim();
+    if (!t) { msg('Please describe what happened first.'); return; }
+    $('cSend').disabled = true; msg('Sending…');
+    try { const r = await cPost('/api/ticket', { category: cCat, text: t, context: cContext() }); $('cTxt').value = ''; msg(r.added ? `Added to your ticket #${r.id}. We'll reply in the bot chat.` : `Sent! Ticket #${r.id}. We'll reply in your chat with @Chess3DuelBot.`); haptic('ok'); }
+    catch (e) { msg("Couldn't send: " + e.message + '. You can also message @Chess3DuelBot.'); }
+    finally { if ($('cSend')) $('cSend').disabled = false; }
+  };
+  $('cChat').onclick = () => cOpenBot('support');
+  $('cLearn').onclick = () => cOpenBot('learn');
+  $('cPriv').onclick = () => { const u = new URL('privacy.html', location.href).href; try { if (TG && TG.openLink) return TG.openLink(u); } catch (e) {} window.open(u, '_blank'); };
+  if ($('cSave')) $('cSave').onclick = async () => { CLOUD.pushed = null; if ($('cSaveT')) $('cSaveT').textContent = 'Backing up…'; await cloudPush(); if ($('cSaveT')) $('cSaveT').textContent = CLOUD.at ? 'Backed up just now.' : "Couldn't reach the server. Try again later."; };
+}
+{
+  const st = document.createElement('style');
+  st.textContent = `.chelp{display:flex;flex-direction:column;gap:8px}.chelp .cwrap{flex-wrap:wrap}.chelp .cwrap button{flex:1 1 30%;min-width:0;white-space:normal;line-height:1.15;padding:4px 6px}
+.chelp textarea{width:100%;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical;min-height:90px}
+.chelp .trow{width:100%}.chelp .trow span{min-width:0}.chelp .cmsg{margin:0;font-size:13px;color:var(--acc);min-height:0}.chelp .cmsg:empty{display:none}
+.set .seg2 button{min-width:0;padding:0 2px;overflow-wrap:anywhere}@media (max-width:360px){.set .seg2 button{font-size:13px}}`;
+  document.head.appendChild(st);
+}
 }
 
 </script>
