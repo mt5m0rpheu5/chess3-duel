@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,7 +146,7 @@ body.ph .piles{gap:8px;align-items:center}
 
 /* ---------- board ---------- */
 #wrap{display:flex;align-items:center;justify-content:center;position:relative}
-#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 4px #2d2742,0 16px 40px rgba(0,0,0,.45)}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 4px #2d2742,0 16px 40px rgba(0,0,0,.45)}
 .sq{position:relative;background:var(--lt)}
 .sq.d{background:var(--dk)}
 .sq.last::before,.sq.sel::before{content:"";position:absolute;inset:0;background:var(--hl)}
@@ -162,6 +163,12 @@ body.ph .piles{gap:8px;align-items:center}
 svg.px{image-rendering:pixelated;shape-rendering:crispEdges}
 .pc svg.px{width:84%;height:84%;margin:8%}
 .pc.drag{z-index:9}
+.sq:nth-child(1){border-top-left-radius:10px}.sq:nth-child(8){border-top-right-radius:10px}.sq:nth-child(57){border-bottom-left-radius:10px}.sq:nth-child(64){border-bottom-right-radius:10px}
+.pc.smn{z-index:calc(3 + var(--r, 0))}
+.pc.smn.drag{z-index:13}
+.smn .sp{position:absolute;width:212.5%;aspect-ratio:1;left:-56.25%;bottom:1.5%;background-repeat:no-repeat;image-rendering:pixelated}
+.smn .sh{position:absolute;left:14%;right:14%;bottom:2%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,6,20,.55),rgba(10,6,20,.35) 60%,rgba(10,6,20,0))}
+.sq .dot,.sq .ring{z-index:11}
 #ov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:10px;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(18,15,28,.62)}
 #ov.on{display:flex}
 .dlg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(320px,88%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -233,9 +240,9 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 #dpop .dk:hover .top,#dpop .dk:focus-visible .top{transform:translate(10%,-24%) rotate(5deg)}
 #dpop .dk:not(.go) .top{animation:dpCue 1.8s ease-in-out .5s infinite}
 #dpop .dk:not(.go):hover .top,#dpop .dk:not(.go):focus-visible .top{animation:none}
-#dpop .dk.go .top{animation:none;transition:transform .5s ease-in-out;transform:translate(10%,-24%) rotateY(180deg) scale(1.12)}
-#dpop .dk.fly .top{transition:transform .45s ease-in;transform:translate(var(--fx),var(--fy)) rotateY(180deg) scale(.45)}
-#dpop .dk.fly .top .fr{opacity:0;transition:opacity .4s ease-in .05s}
+.fly .fc{position:relative;aspect-ratio:5/7;transform-style:preserve-3d}
+.fly .fc>.card{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fly .fc>.fr{transform:rotateY(180deg)}
 #dpop .dlab{display:flex;align-items:center;gap:8px;background:var(--acc);color:#1c0f0c;font-weight:700;font-size:15px;padding:6px 14px;border-radius:12px;max-width:90%;text-align:center;animation:dpPulse 1.4s ease-in-out infinite}
 #dpop .dlab svg{width:18px;height:18px;flex:none;animation:dpTap 1.4s ease-in-out infinite}
 #dpop small{color:#e9e3f7;font-size:13px;max-width:86%;text-align:center;background:rgba(18,15,28,.78);padding:3px 10px;border-radius:8px}
@@ -275,7 +282,7 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 .pc.dec{opacity:.55}
 .sq .gh{position:absolute;inset:0;opacity:.3;z-index:1;filter:grayscale(1);pointer-events:none;outline:2px dashed rgba(255,255,255,.5);outline-offset:-4px}
 .sq .gh svg{width:84%;height:84%;margin:8%;display:block}
-.sq .bgs{position:absolute;left:2px;bottom:2px;display:flex;gap:1px;flex-wrap:wrap;z-index:4;pointer-events:none;max-width:90%}
+.sq .bgs{position:absolute;left:2px;bottom:2px;display:flex;gap:1px;flex-wrap:wrap;z-index:12;pointer-events:none;max-width:90%}
 .sq .bgs i{font:700 clamp(7px,1.3vw,10px)/1 Inter,sans-serif;font-style:normal;padding:1px 3px;border-radius:3px;color:#1c1829;background:#ffce54}
 .sq .bgs i{width:clamp(13px,30%,18px);height:clamp(13px,30%,18px);padding:2px;display:block;box-shadow:0 0 0 1px #1c1829aa}.sq .bgs i svg{width:100%;height:100%;display:block}.sq .bgs i.stn{background:#b9a5ff}.sq .bgs i.hld{background:#9aa0b4}.sq .bgs i.bm{background:#ff8a6b}.sq .bgs i.au{background:#7ee0d0}.sq .bgs i.fs{background:#8ec5ff}.sq .bgs i.it{background:#ffce54}.sq .bgs i.dcb{background:#e8e0ff}
 .sq .tp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none}.sq .tp .tcd{width:52%;aspect-ratio:5/7;border-radius:12%;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#3a2f5c,#1c1630);border:2px solid #ff7a59;box-shadow:0 2px 5px rgba(0,0,0,.55)}.sq .tp.mine .tcd{border-color:#e2bd6a;background:linear-gradient(160deg,#4a3c78,#251d40)}.sq .tp svg{width:74%;height:74%}.sq .tp .bb{fill:#14101f;stroke:#ffb199;stroke-width:1.4}.sq .tp.mine .bb{fill:#e2bd6a;stroke:#6b5120}.czs.bnz{padding:1px 3px;border-radius:6px;background:#8d6bff33;outline:1px solid #8d6bff88}
@@ -499,6 +506,17 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 .volrow input[type=range]{width:100%;accent-color:var(--acc);height:24px;margin:0}
 .sq .chargehalo{position:absolute;inset:6%;border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle,rgba(255,248,220,.78) 0%,rgba(255,214,110,.44) 38%,rgba(255,190,70,0) 70%);box-shadow:0 0 16px 4px rgba(255,211,102,.65);animation:chgp 1s ease-in-out infinite}
 @keyframes chgp{0%,100%{opacity:.62;transform:scale(.88)}50%{opacity:1;transform:scale(1.1)}}
+/* desktop fit: nothing is stacked above or below the board, so it gets the whole height */
+body.dk.la #app{--cw:clamp(64px,17vh,104px);--pw:clamp(46px,12vh,84px);padding:12px 20px;gap:8px 20px;grid-template-columns:clamp(180px,22vw,290px) minmax(0,1fr) 190px;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"oInfo wrap oPiles" "oClk wrap oPiles" "log wrap hand" "mClk wrap hand" "mInfo wrap mPiles" "ctl wrap mPiles"}
+body.dk.la .piles,body.dk.la #mPiles{flex-direction:row;justify-content:center;align-items:flex-start;gap:8px}
+body.dk.la #oPiles{align-self:start}body.dk.la #mPiles{align-self:end}
+body.dk.la #hand{margin:0;align-self:stretch}
+body.dk.la #hand .card{top:calc(50% - var(--cw)*.7);bottom:auto}
+@media (min-width:721px) and (max-width:900px){body.dk.la #app{--cw:72px;--pw:56px;padding-inline:10px;column-gap:10px;grid-template-columns:160px minmax(0,1fr) 130px}}
+@media (min-width:721px) and (max-height:450px){body.dk.la #app{--cw:62px}}
+@media (max-height:600px){#top{padding-block:6px}#stage{padding-bottom:8px}}
+/* phone preview in a short desktop window: keep a usable size and scroll instead of shrinking */
+@media (min-width:721px){body.ph:not(.full) #stage{overflow:auto;align-items:safe center}body.ph:not(.full) #frame{height:clamp(700px,100%,820px);flex:none}}
 </style>
 </head>
 <body class="dk la">
@@ -4217,7 +4235,7 @@ const U = w => typeof w === 'number' ? w + 'px' : w;
 const cardHtml = (w, id) => { const src = id != null ? cardImg(id) : ''; return `<div class="card ci"${w ? ` style="--w:${U(w)};background-image:url(${src})"` : ` style="background-image:url(${src})"`}${id != null ? ` data-id="${id}" tabindex="0" role="button" aria-label="${CBY[id].name}"` : ''}></div>`; };
 const backHtml = w => `<div class="back card ci"${w ? ` style="--w:${U(w)};background-image:url(${CI._back})"` : ` style="background-image:url(${CI._back})"`}></div>`;
 const mkSide = () => ({ deck: shuffle(IDS.slice()), hand: [], grave: [] });
-const freshX = () => ({ stun: [], nomove: [], klock: [], zone: [], decoy: [], ban: [], item: [], trap: [], aura: [], laser: [], fstep: [], imm: [], ward: [], focus: [], extra: null, bd: null, bdp: null, fire: [], ray: [], rush: [], beacon: [] });
+const freshX = () => ({ stun: [], nomove: [], klock: [], zone: [], decoy: [], ban: [], item: [], trap: [], aura: [], laser: [], fstep: [], imm: [], ward: [], focus: [], extra: null, bd: null, bdp: null, fire: [], flash: [], ray: [], rush: [], beacon: [] });
 
 // ---------- state ----------
 let S, g, sel = null, legal = [], thinking = false, busy = false, reqId = 0, pend = null, hist = [], tgt = null;
@@ -4234,10 +4252,10 @@ function pcs(c, type) { const o = []; for (const row of g.board()) for (const x 
 const isDecoy = sq => X().decoy.some(d => d.sq === sq);
 const seeDecoy = sq => X().decoy.some(d => d.sq === sq && d.c === S.side);
 const kingSq = c => (pcs(c, 'k')[0] || {}).square;
-function dropAt(sq) { const x = X(); for (const k of ['stun', 'nomove', 'decoy', 'imm']) x[k] = x[k].filter(r => r.sq !== sq); x.laser = x.laser.filter(s => s !== sq); x.fstep = x.fstep.filter(s => s !== sq); for (const k of ['ray', 'rush', 'beacon']) x[k] = x[k].filter(s => s !== sq); x.aura = x.aura.filter(s => s !== sq);
+function dropAt(sq, delay) { const x = X(); smnCaptured(sq, delay); for (const k of ['stun', 'nomove', 'decoy', 'imm', 'flash']) x[k] = (x[k] || []).filter(r => r.sq !== sq); x.laser = x.laser.filter(s => s !== sq); x.fstep = x.fstep.filter(s => s !== sq); for (const k of ['ray', 'rush', 'beacon']) x[k] = (x[k] || []).filter(s => s !== sq); x.aura = x.aura.filter(s => s !== sq);
   const gone = x.item.filter(i => i.sq === sq); x.item = x.item.filter(i => i.sq !== sq); gone.forEach(i => S.cards[i.c].grave.push(i.card)); if (x.bd && x.bd.sq === sq) x.bd = null; if (x.bdp && x.bdp.sq === sq) x.bdp = null; if (x.extra && x.extra.sq === sq) x.extra = null; }
-function rehome(a, b) { const x = X(); for (const k of ['stun', 'nomove', 'imm', 'item']) x[k].forEach(r => { if (r.sq === a) r.sq = b; });
-  x.laser = x.laser.map(s => s === a ? b : s); x.fstep = x.fstep.map(s => s === a ? b : s); for (const k of ['ray', 'rush', 'beacon']) x[k] = x[k].map(s => s === a ? b : s); x.aura = x.aura.map(s => s === a ? b : s); if (x.bd && x.bd.sq === a) x.bd.sq = b; if (x.bdp && x.bdp.sq === a) x.bdp.sq = b; if (x.extra && x.extra.sq === a) x.extra.sq = b; }
+function rehome(a, b) { const x = X(); for (const k of ['stun', 'nomove', 'imm', 'item', 'flash']) (x[k] || []).forEach(r => { if (r.sq === a) r.sq = b; });
+  x.laser = x.laser.map(s => s === a ? b : s); x.fstep = x.fstep.map(s => s === a ? b : s); for (const k of ['ray', 'rush', 'beacon']) x[k] = (x[k] || []).map(s => s === a ? b : s); x.aura = x.aura.map(s => s === a ? b : s); if (x.bd && x.bd.sq === a) x.bd.sq = b; if (x.bdp && x.bdp.sq === a) x.bdp.sq = b; if (x.extra && x.extra.sq === a) x.extra.sq = b; }
 const trapAt = sq => X().trap.find(t => t.sq === sq);
 // can an effect from colour `by` hit the piece on sq? area effects ignore the queen's aura
 function hit(sq, by, area) { const p = g.get(sq); if (!p || p.color === by) return true; const x = X(); if (x.ward.some(w => w.c === p.color)) return false; if (!area && x.aura.includes(sq)) return false; return true; }
@@ -4311,7 +4329,7 @@ const DEF = {
   'radiant-roar': { can: c => darkTargets(c).length > 0, pick: async (c, ask) => { const s = await ask.sq(darkTargets(c), { hint: 'Pick an enemy piece on a dark square' }); return s && { sq: s[0] }; },
     apply: (c, p) => { const q = g.get(p.sq); g.remove(p.sq); dropAt(p.sq); X().ban.push({ type: q.type, color: q.color, sq: p.sq, d: c }); boom(p.sq); return 'banished ' + p.sq; } },
   'flashbang': { can: c => ownNon(c, 'r').length > 0, pick: async (c, ask) => { const s = await ask.sq(ownNon(c, 'r'), { hint: 'Pick your rook' }); return s && { sq: s[0] }; },
-    apply: (c, p) => { let n = 0; for (const q of enemyNonKing(c, true)) if (adj(q.square, p.sq)) { addRec('stun', { sq: q.square, c: q.color, card: 'flashbang' }, q.color, 1); boom(q.square); n++; } boom(p.sq); return n + ' stunned'; } },
+    apply: (c, p) => { let n = 0; for (const q of enemyNonKing(c, true)) if (adj(q.square, p.sq)) { addRec('stun', { sq: q.square, c: q.color, card: 'flashbang' }, q.color, 1); boom(q.square); n++; } addRec('flash', { sq: p.sq, c, card: 'flashbang' }, other(c), 1); smnAtk(p.sq); pawnStrike(p.sq, null, null, SMN_HIT, 'r'); boom(p.sq); return n + ' stunned'; } },
   'absolute-light': { can: c => { const ps = pcs(c, 'p'); return ps.length > 0 && ps.every(p => isLight(p.square)); },
     pick: async (c, ask) => { const i = await ask.opt('Absolute Light: choose 1', ['Capture every enemy piece directly in front of your pawns (not kings)', "Enemy cards can't affect your pieces until your next turn"]); return i == null ? null : { i }; },
     apply: (c, p) => { if (p.i === 1) { X().ward.push({ c, d: c }); return 'ward'; } const seen = new Set(); pcs(c, 'p').forEach(w => ahead(w.square, c).slice(0, 1).forEach(sq => { const q = g.get(sq); if (q && q.color !== c && q.type !== 'k' && hit(sq, c, true)) seen.add(sq); })); seen.forEach(sq => { destroy(sq); boom(sq); }); return seen.size + ' captured'; } },
@@ -4407,7 +4425,7 @@ DEF['glimmer-burst'].apply = (c, p) => { destroy(p.dead, true); boom(p.dead); X(
 const SHORT = { 'flash-strike': 'set a card', 'radiant-roar': 'banished a piece', 'flashbang': 'stunned nearby pieces', 'absolute-light': 'Absolute Light', 'seeking-light': 'revealed', 'holograms': 'placed 2 decoys', 'light-cannon': 'charging', 'beam-strike': 'pawn armed', 'deflect': 'equipped', 'light-blades': 'equipped', 'flash-step': 'bishop is fast', 'final-flash': 'set a card', 'light-lock': "king can't move", 'crossbeam': 'equipped', 'dragon-aura': 'aura on', 'clear-focus': 'focus', 'gathered-light': 'equipped', 'fresh-light': 'drew cards', 'glimmer-burst': 'dancer ready', 'bright-zone': 'light squares locked', 'photon-rush': 'bishop can fire a Ray', 'beam-rook': 'rook can fire Rays', 'beacon-knight': 'knight is charged', 'laser-sweep': 'swept', 'radiant-ray': 'Ray fired', 'lightspeed-blink': 'equipped', 'tenkan-burst': 'set a card', 'sunwell': 'set a card', 'sunspot': 'set a card', 'dazzle-net': 'set a card' };
 const TRAPS = new Set(['flash-strike', 'final-flash', 'tenkan-burst', 'sunwell', 'sunspot', 'dazzle-net']);
 const discardItem = (sq, kind) => { const x = X(), it = x.item.find(i => i.sq === sq && (!kind || i.kind === kind)); if (it) { x.item = x.item.filter(i => i !== it); toGrave(it.c, it.card); } return it; };
-let justDrew = null, popTimer = null, acting = false;
+let justDrew = null, popTimer = null, acting = false, drawing = null;   // drawing: card in flight, its hand slot stays hidden
 
 // ---------- bot worker ----------
 let worker = null, localBot = null;
@@ -4484,6 +4502,90 @@ function actSq(n) {
   if (inspectTap(n)) return;
   const p = g.get(n); if (p && p.color === S.side && myTurn() && !isDecoy(n)) select(n); else select(null);
 }
+// Summoned (Beam Strike) pawn: standing sprite, feet anchored on the square, idle / attack / captured strips.
+const SMN_MS = {idle: [160, 160, 160, 160, 160, 160], attack: [50, 60, 60, 130, 40, 50, 110, 70, 70, 60], captured: [50, 40, 40, 40, 40, 60, 50, 50, 50, 50, 50, 60]};
+const SMN_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const smnSrc = (c, t, v, a) => `anim/${c === 'w' ? 'white' : 'black'}-${SMN_NAME[t]}-${v}-${a}.png`;
+for (const c of 'wb') for (const t in SMN_NAME) for (const v of ['front', 'back']) for (const a in SMN_MS) new Image().src = smnSrc(c, t, v, a);
+let FIRING = null;   // colour of the king whose cannon is going off right now
+const ATK = {};   // square -> time its attack started, so re-renders resume it
+// Only a piece played through its summon card is transformed.
+function isSmn(n, p) {
+  const x = X();
+  if (p.type === 'p') return x.laser.includes(n);
+  if (p.type === 'b') return x.fstep.includes(n);
+  if (p.type === 'q') return x.aura.includes(n);
+  if (p.type === 'n') return !!((x.bd && x.bd.sq === n) || (x.bdp && x.bdp.sq === n));
+  if (p.type === 'r') return (x.flash || []).some(r => r.sq === n);
+  return FIRING === p.color || (x.fire || []).some(f => f.c === p.color);
+}
+const smnHtml = (c, t, n) => `<div class="pc smn${seeDecoy(n) ? ' dec' : ''}" data-c="${c}" data-p="${t}" style="--r:${[...board.children].indexOf(sqEl(n)) >> 3}"><i class="sh"></i><i class="sp"></i></div>`;
+function smnShow(pc, sq) {
+  const t0 = ATK[sq], gone = t0 ? performance.now() - t0 : Infinity;
+  if (gone < SMN_MS.attack.reduce((s, v) => s + v, 0)) { const an = smnPlay(pc, 'attack', false, -gone); if (an) { an.onfinish = () => smnPlay(pc, 'idle', true); return; } }
+  smnPlay(pc, 'idle', true);
+}
+function smnAtk(sq) { ATK[sq] = performance.now(); const pc = sqEl(sq) && sqEl(sq).querySelector('.pc.smn'); if (pc) smnShow(pc, sq); }
+// The attacker left the board right after striking (spent dancer, trap): show attack, then its death.
+function smnGhost(sq, c, t) {
+  if (smnStill()) return;
+  const R = sqEl(sq).getBoundingClientRect(), d = fxEl(`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px`, smnHtml(c, t, sq));
+  const an = smnPlay(d.firstChild, 'attack'); an.onfinish = () => { smnPlay(d.firstChild, 'captured').onfinish = () => d.remove(); };
+}
+const smnStill = () => !CFG.anim || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function smnPlay(pc, a, loop, delay = 0) {
+  const sp = pc.querySelector('.sp'), ms = SMN_MS[a], n = ms.length, total = ms.reduce((s, v) => s + v, 0);
+  sp.getAnimations().forEach(x => x.cancel());
+  sp.style.backgroundImage = `url(${smnSrc(pc.dataset.c, pc.dataset.p, pc.dataset.c === S.side ? 'back' : 'front', a)})`; sp.style.backgroundSize = `${n * 100}% 100%`;
+  if (smnStill()) return null;
+  let t = 0;
+  const kf = ms.map((d, i) => { const k = { backgroundPositionX: `${i / (n - 1) * 100}%`, offset: t / total, easing: 'steps(1,end)' }; t += d; return k; });
+  kf.push({ backgroundPositionX: '100%', offset: 1 });
+  const an = sp.animate(kf, { duration: total, iterations: loop ? Infinity : 1, fill: 'both', delay });
+  if (loop) an.startTime = 0;   // same phase after every re-render
+  return an;
+}
+function smnCaptured(sq, delay) {
+  const el = sqEl(sq), pc = el && el.querySelector('.pc.smn'); if (!pc) return;
+  const R = el.getBoundingClientRect(); pc.remove();
+  if (smnStill()) return;
+  const d = fxEl(`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px`);
+  d.appendChild(pc); const an = smnPlay(pc, 'captured', false, delay); an.onfinish = () => d.remove();
+}
+const SMN_HIT = SMN_MS.attack.slice(0, 4).reduce((s, v) => s + v, 0);   // ms until the slash frame
+// Pawn strike: optional light beam from the attacker, a slash across the target, and the victim cut in two.
+// victim is null when it is a summoned pawn (that one plays its own death strip).
+function pawnStrike(to, victim, from, delay = 0, type = 'p') {
+  if (smnStill()) return;
+  const C = sqEl(to).getBoundingClientRect(), w = C.width, cx = C.left + w / 2, cy = C.top + w / 2;
+  const line = (x, y, len, th, deg, dur, at) => fxGo(fxEl(`left:${x - len / 2}px;top:${y - th / 2}px;width:${len}px;height:${th}px;border-radius:99px;background:linear-gradient(90deg,rgba(255,200,70,0),#fff8d8 30%,#fff 50%,#fff8d8 70%,rgba(255,200,70,0));box-shadow:0 0 10px 3px rgba(255,190,60,.8)`),
+    [{ opacity: 0, transform: `rotate(${deg}deg) scaleX(.1)` }, { opacity: 1, transform: `rotate(${deg}deg) scaleX(1)`, offset: .3 }, { opacity: 0, transform: `rotate(${deg}deg) scaleX(1.1) scaleY(.1)` }], { duration: dur, delay: at, easing: 'ease-out' });
+  if (from) {
+    const F = sqEl(from).getBoundingClientRect(), fx = F.left + F.width / 2, fy = F.top + F.height / 2;
+    line((fx + cx) / 2, (fy + cy) / 2, Math.hypot(cx - fx, cy - fy) + w, w * .16, Math.atan2(cy - fy, cx - fx) * 180 / Math.PI, 220, delay);
+  }
+  const ring = (r, dur, at, css) => fxGo(fxEl(`left:${cx - r}px;top:${cy - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;${css || 'border:4px solid #fff3c4;box-shadow:0 0 16px #ffd166,inset 0 0 14px #fff3c4'}`),
+    [{ opacity: 0, transform: 'scale(.15)' }, { opacity: 1, transform: 'scale(.7)', offset: .25 }, { opacity: 0, transform: 'scale(1.5)' }], { duration: dur, delay: at, easing: 'ease-out' });
+  if (type === 'n') for (const i of [-1, 0, 1]) line(cx + i * w * .22, cy - i * w * .08, w * 1.5, w * .07, 62, 220, delay + (i + 1) * 55);   // triple claw
+  else if (type === 'b') { line(cx, cy - w * .12, w * 3, w * .06, 0, 240, delay); line(cx, cy + w * .14, w * 2.4, w * .045, 0, 240, delay + 70); }   // dash streaks
+  else if (type === 'r') { ring(w * 1.3, 420, delay); ring(w * .9, 340, delay, 'background:radial-gradient(circle,#fff 0%,#fff8dc 35%,rgba(255,200,80,0) 70%)'); }   // flash shockwave
+  else if (type === 'q') { line(cx, cy, w * 2.3, w * .13, 45, 300, delay); line(cx, cy, w * 2.3, w * .13, -45, 300, delay + 70); ring(w, 380, delay + 70); }   // royal cross
+  else if (type === 'k') { line(cx, cy - w * .6, w * 2.6, w * .34, 90, 340, delay); ring(w * 1.1, 420, delay + 80); }   // falling pillar of light
+  else line(cx, cy, w * 2, w * .11, -35, 260, delay);
+  if (victim) {
+    const svg = `<div style="width:100%;height:100%;padding:8%">${pieceSvg(victim.color, victim.type)}</div>`;
+    for (const [clip, side] of [['polygon(0 0,100% 0,100% 15%,0 85%)', -1], ['polygon(100% 15%,100% 100%,0 100%,0 85%)', 1]]) {
+      fxGo(fxEl(`left:${C.left}px;top:${C.top}px;width:${w}px;height:${w}px`, `<div style="width:100%;height:100%;clip-path:${clip}">${svg}</div>`),
+        [{ opacity: 1, transform: 'none', filter: 'brightness(1)' }, { opacity: 1, transform: 'none', filter: 'brightness(3)', offset: .08 }, { opacity: 1, transform: `translate(${side * w * .04}px,${side * w * .06}px)`, filter: 'brightness(2)', offset: .2 }, { opacity: 0, transform: `translate(${side * w * .5}px,${side * w * .3}px) rotate(${side * 35}deg)`, filter: 'brightness(1)' }], { duration: 420, delay, easing: 'cubic-bezier(.3,0,.6,1)' });
+    }
+  }
+  for (let i = 0; i < 14; i++) {
+    const sz = w * rnd(.05, .11), an = rnd(0, 6.28), r = w * rnd(.45, .95);
+    fxGo(fxEl(`left:${cx - sz / 2}px;top:${cy - sz / 2}px;width:${sz}px;height:${sz}px;background:${i % 3 ? '#ffd86b' : '#fff8e6'};box-shadow:0 0 ${sz}px #f2a516`),
+      [{ opacity: 0, transform: 'none' }, { opacity: 1, offset: .1 }, { opacity: 0, transform: `translate(${Math.cos(an) * r}px,${Math.sin(an) * r}px) scale(.3)` }], { duration: rnd(280, 460), delay, easing: 'cubic-bezier(.1,.7,.3,1)' });
+  }
+  setTimeout(() => board.animate([{ transform: 'none' }, { transform: 'translate(-4px,3px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(-2px,-1px)' }, { transform: 'none' }], { duration: 180 }), delay);
+}
 function renderBoard() {
   const L = S.last, x = X(), zoned = x.zone.length > 0;
   for (const el of board.children) {
@@ -4493,7 +4595,10 @@ function renderBoard() {
     el.setAttribute('aria-label', sqLabel(n, p)); el.tabIndex = n === kb ? 0 : -1;
     el.classList.toggle('chk', !!(g.inCheck() && p && p.type === 'k' && p.color === g.turn()));
     el.querySelectorAll('.pc,.dot,.ring,.bgs,.gh,.tp,.tgm').forEach(e => e.remove());
-    if (p) el.insertAdjacentHTML('beforeend', `<div class="pc${seeDecoy(n) ? ' dec' : ''}">${pieceSvg(p.color, p.type)}</div>`);
+    if (p && isSmn(n, p)) {
+      el.insertAdjacentHTML('beforeend', smnHtml(p.color, p.type, n));
+      smnShow(el.lastElementChild, n);
+    } else if (p) el.insertAdjacentHTML('beforeend', `<div class="pc${seeDecoy(n) ? ' dec' : ''}">${pieceSvg(p.color, p.type)}</div>`);
     if (p && p.type === 'k' && (x.fire || []).some(f => f.c === p.color)) el.insertAdjacentHTML('beforeend', '<div class="chargehalo"></div>');
     const tr = trapAt(n);
     if (tr) el.insertAdjacentHTML('beforeend', `<div class="tp${tr.c === S.side ? ' mine' : ''}" title="${tr.c === S.side ? 'Your face-down trap' : 'Enemy face-down trap'}"><div class="tcd">${BOMB}</div></div>`);
@@ -4542,15 +4647,17 @@ function renderPanels() {
 }
 function renderHand() {
   const h = S.cards[S.side].hand, n = h.length, el = $('hand');
-  const cw = parseFloat(getComputedStyle($('app')).getPropertyValue('--cw')) || 90;
   el.classList.toggle('ready', myTurn() && canCardNow(S.side));
   el.innerHTML = h.map(id => cardHtml(null, id)).join('') + (n ? '' : '<div class="hlab">No cards in hand</div>');
+  const cw = el.querySelector('.card')?.offsetWidth || 90;   // --cw may be a clamp(), not a number
   [...el.querySelectorAll('.card')].forEach((c, i) => {
-    const o = i - (n - 1) / 2;
-    c.style.transform = `translateX(${o * cw * .66}px) translateY(${Math.abs(o) * cw * .07}px) rotate(${o * 9}deg)`;
+    const o = i - (n - 1) / 2, step = Math.min(cw * .66, Math.max(0, el.clientWidth - cw - (document.body.classList.contains('dk') ? 12 : cw * .5)) / Math.max(1, n - 1));
+    const fan = step / (cw * .66);   // flatten a crowded fan so end cards stay on screen
+    c.style.transform = `translateX(${o * step}px) translateY(${Math.abs(o) * cw * .07}px) rotate(${o * 9 * fan}deg)`;
     c.dataset.base = c.style.transform;
     if (c.dataset.id === justDrew) { c.classList.add('newc'); justDrew = null; }
-    c.onmouseenter = () => { c.style.transform = `translateX(${o * cw * .66}px) translateY(-${cw * .22}px) rotate(${o * 4}deg)`; };
+    if (i === n - 1 && c.dataset.id === drawing) c.style.visibility = 'hidden';
+    c.onmouseenter = () => { c.style.transform = `translateX(${o * step}px) translateY(-${cw * .22}px) rotate(${o * 4}deg)`; };
     c.onmouseleave = () => { c.style.transform = c.dataset.base; };
     c.onclick = () => openPreview(c.dataset.id);
     c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(c.dataset.id); } };
@@ -4834,9 +4941,19 @@ async function execMove(c, mv, anim) {
   if (mv.laser) {
     const sh = shots(c).find(q => q.from === mv.from && q.to === mv.to), hits = sh && sh.hits ? sh.hits : [mv.to];
     S.log.push({ c, t: (sh && sh.ray ? '' : 'Beam Strike ') + mv.from + '→' + hits[hits.length - 1], card: sh && sh.ray }); S.last = { from: mv.from, to: hits[hits.length - 1] };
-    for (const h of hits) { if (x.item.some(i => i.sq === h)) S.log[S.log.length - 1].t += ' (item took it)'; destroy(h); boom(h); }
+    const spc = sqEl(mv.from).querySelector('.pc.smn'), an = spc && smnPlay(spc, 'attack');
+    if (an) await sleep(SMN_HIT);   // the slash frame
+    for (const h of hits) {
+      const victim = g.get(h), vpc = sqEl(h).querySelector('.pc');
+      if (x.item.some(i => i.sq === h)) S.log[S.log.length - 1].t += ' (item took it)';
+      destroy(h);
+      if (!g.get(h) && vpc) { const own = vpc.classList.contains('smn'); if (!own) vpc.remove(); pawnStrike(h, own ? null : victim, mv.from); }
+      boom(h);
+    }
     if (sh && sh.ray === 'photon-rush') x.rush = x.rush.filter(q => q !== mv.from);
-    boom(mv.from); sfx('cap'); renderBoard(); await flashSqs();
+    boom(mv.from); sfx('cap'); haptic('heavy'); flashSqs();
+    if (an) await an.finished.catch(() => {}); else await sleep(400);
+    renderBoard();
     return endAction(c, {});
   }
   const m0 = g.moves({ square: mv.from, verbose: true }).find(m => m.to === mv.to && (m.promotion || '') === (mv.promotion || ''));
@@ -4850,7 +4967,9 @@ async function execMove(c, mv, anim) {
   const fsOK = !ex && !bd && x.fstep.includes(mv.from) && g.get(mv.from).type === 'b';
   const fen0 = g.fen(), m = g.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
   S.log.push({ c, t: m.san }); S.last = { from: m.from, to: m.to };
-  if (tsq) dropAt(tsq);
+  const smnCap = !!(tsq && sqEl(tsq).querySelector('.pc.smn'));   // it plays its own death
+  const atk = tsq && !smnStill() && sqEl(m.from).querySelector('.pc.smn') ? { type: m.piece, victim: smnCap ? null : { type: m.captured, color: other(c) } } : null;
+  if (tsq) dropAt(tsq, atk ? SMN_HIT : anim && animStyle('mstyle') !== 'off' ? 250 : 0);
   rehome(m.from, m.to);
   const piece = () => g.get(m.to);
   let turned = false;
@@ -4894,7 +5013,10 @@ async function execMove(c, mv, anim) {
     X().extra = { sq: m.to, c }; setTurn(c);
     if (allowedMoves(c, m.to).length) keep = true; else { X().extra = null; passTurn(); }
   }
-  haptic(m.captured ? 'medium' : 'light'); sfx(turned ? 'card' : m.captured ? 'cap' : 'move'); renderBoard(); const wt = turned ? 0 : animMove(m, anim, m.captured ? { sq: tsq, type: m.captured, color: other(c) } : null); await flashSqs(); if (wt) await sleep(wt);
+  haptic(m.captured ? 'medium' : 'light'); sfx(turned ? 'card' : m.captured ? 'cap' : 'move'); if (atk) delete ATK[m.to];
+  renderBoard(); const wt = turned ? 0 : animMove(m, anim, m.captured && !smnCap && !atk ? { sq: tsq, type: m.captured, color: other(c) } : null);
+  if (atk && !turned) { if (sqEl(m.to).querySelector('.pc.smn')) smnAtk(m.to); else smnGhost(m.to, c, atk.type); pawnStrike(tsq, atk.victim, null, SMN_HIT, atk.type); }
+  await flashSqs(); if (wt) await sleep(wt);
   return endAction(c, { keep });
 }
 async function skipExtra() {
@@ -5013,7 +5135,8 @@ async function endAction(c, o) {
   // hand limit: discard down to HAND_MAX after every end-of-turn draw
   while (S.cards[c].hand.length > HAND_MAX) { render(); await discardPrompt(c); }
   // timed records
-  for (const k of ['stun', 'nomove', 'klock', 'imm', 'focus', 'decoy']) {
+  for (const k of ['stun', 'nomove', 'klock', 'imm', 'focus', 'decoy', 'flash']) {
+    x[k] = x[k] || [];
     x[k].forEach(r => { if (r.d === c) r.t--; });
     const gone = x[k].filter(r => r.d === c && r.t <= 0); x[k] = x[k].filter(r => !(r.d === c && r.t <= 0));
     if (k === 'decoy') gone.forEach(r => { if (g.get(r.sq)) { g.remove(r.sq); boom(r.sq); } });
@@ -5067,6 +5190,7 @@ async function cannonFire(c) {
   const ks = kingSq(c); let n = 0; if (!ks) return 0;
   const targets = [];
   ahead(ks, c).forEach(sq => { const q = g.get(sq); if (q && q.color !== c && q.type !== 'k' && hit(sq, c, true)) targets.push(sq); });
+  if (!smnStill() && sqEl(ks).querySelector('.pc.smn')) { smnAtk(ks); await sleep(SMN_HIT); }
   await cannonBeamFx(c, ks, targets);
   targets.forEach(sq => { destroy(sq); n++; boom(sq); });
   S.log.push({ c, t: 'Light Cannon fires: ' + n + ' destroyed', card: 'light-cannon' }); return n;
@@ -5074,7 +5198,7 @@ async function cannonFire(c) {
 async function beginTurn(c) {
   const x = X(), z = S.cards[c];
   if (S.tb !== S.n) {
-  if (x.fire.some(f => f.c === c)) { x.fire = x.fire.filter(f => f.c !== c); S.fen = g.fen(); render(); await cannonFire(c); S.fen = g.fen(); }
+  if (x.fire.some(f => f.c === c)) { x.fire = x.fire.filter(f => f.c !== c); FIRING = c; S.fen = g.fen(); render(); await cannonFire(c); FIRING = null; S.fen = g.fen(); renderBoard(); }
   if (x.bdp && x.bdp.c === c) {
     const d = x.bdp; x.bdp = null;
     if (g.get(d.sq) && g.get(d.sq).type === 'n' && g.get(d.sq).color === c) {
@@ -5305,20 +5429,34 @@ function syncDrawPop() {
 const dpSub = () => { const n = S.cards[S.side].deck.length; return `Your turn starts with a draw. ${n} card${n === 1 ? '' : 's'} left in your deck.`; };
 async function dpDraw() {
   if (dpBusy || !canDrawNow()) return;
-  const me = S.side, z = S.cards[me], id = z.deck[0], el = $('dpop');
-  dpBusy = true;
-  const finish = () => { snapshot(); drawCard(me); S.drew = true; justDrew = z.hand[z.hand.length - 1]; dpBusy = false; el.classList.remove('on', 'go'); el.innerHTML = ''; render(); };
-  if (!el.classList.contains('on') || reduced()) { finish(); return; }
-  const dk = el.querySelector('.dk'), fr = el.querySelector('.fr');
-  fr.style.backgroundImage = `url(${cardImg(id)})`;
-  el.classList.add('go'); dk.classList.add('go');
-  await sleep(950);
-  const h = $('hand').getBoundingClientRect(), r = el.querySelector('.top').getBoundingClientRect();
-  dk.style.setProperty('--fx', Math.round(h.left + h.width / 2 - (r.left + r.width / 2)) + 'px');
-  dk.style.setProperty('--fy', Math.round(h.top + h.height / 2 - (r.top + r.height / 2)) + 'px');
-  dk.classList.add('fly');
-  await sleep(420);
-  finish();
+  const me = S.side, z = S.cards[me], id = z.deck[0], el = $('dpop'), top = el.querySelector('.top');
+  const commit = () => { snapshot(); drawCard(me); S.drew = true; };
+  const close = () => { el.classList.remove('on', 'go'); el.innerHTML = ''; };
+  if (!el.classList.contains('on') || !top || reduced()) { commit(); justDrew = id; close(); render(); return; }
+  const from = rel(top.getBoundingClientRect()), W = el.querySelector('.dk').offsetWidth, gen = GEN;
+  from.w = W;
+  dpBusy = true; drawing = id; commit();
+  el.classList.add('go'); top.style.visibility = 'hidden'; render();
+  const slot = [...$('hand').querySelectorAll('.card')].pop();
+  slot.style.transition = 'none';   // measure where the card ends up, not mid-fan
+  const to = rel(slot.getBoundingClientRect()); to.w = slot.offsetWidth;
+  slot.style.transition = '';
+  const rot = +(/rotate\((-?[\d.]+)deg/.exec(slot.dataset.base) || [0, 0])[1];
+  // out of the deck, up close to the player face up, then down into its hand slot
+  const bw = Math.max(W, Math.min(W * 1.7, frame.clientHeight * .6 / 1.4, frame.clientWidth * .6));
+  const clamp = (v, half, max) => Math.min(max - half - 4, Math.max(half + 4, v));
+  const near = { x: clamp(from.x + (to.x - from.x) * .45, bw / 2, frame.clientWidth), y: clamp(from.y + (to.y - from.y) * .45, bw * .7, frame.clientHeight), w: bw };
+  const f = flyEl(`<div class="fc"><div class="card ci back" style="background-image:url(${CI._back})"></div><div class="card ci fr" style="background-image:url(${cardImg(id)})"></div></div>`, W);
+  f.animate([
+    { transform: tf(from, W, 0), easing: 'cubic-bezier(.2,.7,.3,1)' },
+    { transform: tf(near, W, 0), offset: .4 },
+    { transform: tf({ x: near.x, y: near.y, w: bw * 1.04 }, W, 0), offset: .68, easing: 'cubic-bezier(.5,0,.3,1)' },
+    { transform: tf(to, W, rot) }], { duration: 1250, fill: 'forwards' });
+  f.firstChild.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], { duration: 340, delay: 100, easing: 'ease-in-out', fill: 'forwards' });
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 250, fill: 'forwards' }).finished.then(a => { a.cancel(); if (gen === GEN) close(); }, () => {});
+  await sleep(1270);
+  if (gen !== GEN) return;
+  close(); f.remove(); drawing = null; dpBusy = false; render();
 }
 $('mGrave').addEventListener('click', () => openGrave(S.side));
 $('oGrave').addEventListener('click', () => openGrave(other(S.side)));
@@ -5602,11 +5740,6 @@ const wrap = $('wrap');
 const appEl = $('app');
 function size() {
   appEl.style.gridTemplateRows = ''; appEl.style.alignContent = '';
-  if (document.body.classList.contains('dk') && document.body.classList.contains('la') && wrap.clientHeight > wrap.clientWidth + 8) {
-    const b = Math.floor(wrap.clientWidth / 8) * 8;
-    appEl.style.gridTemplateRows = `auto ${b / 2}px ${b / 2}px auto 158px`;
-    appEl.style.alignContent = 'center';
-  }
   appEl.style.removeProperty('--cw');
   if (document.body.classList.contains('ph') && wrap.clientHeight > wrap.clientWidth + 8) {
     const w = wrap.clientWidth, extra = wrap.clientHeight - w;
@@ -6147,7 +6280,7 @@ function openProfile() {
 }
 
 // ---------- start ----------
-function X0() { GEN++; document.querySelectorAll('.fly').forEach(e => e.remove()); RV = null; dpBusy = false; { const dp = $('dpop'); if (dp) { dp.classList.remove('on', 'go'); dp.innerHTML = ''; } } hist = []; pend = null; thinking = false; busy = false; sel = null; legal = []; }
+function X0() { GEN++; document.querySelectorAll('.fly').forEach(e => e.remove()); RV = null; dpBusy = false; drawing = null; { const dp = $('dpop'); if (dp) { dp.classList.remove('on', 'go'); dp.innerHTML = ''; } } hist = []; pend = null; thinking = false; busy = false; sel = null; legal = []; }
 function start(data) {
   S = data && data.fen && data.x && data.cards && Array.isArray(data.cards.w.hand) ? data : fresh('w', 2);
   migrateIdValue(S);
@@ -6499,3 +6632,4 @@ function bindHelp() {
 </script>
 </body>
 </html>
+</body></html>
