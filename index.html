@@ -5919,7 +5919,7 @@ function openSettings(tab) {
   <p class="lab" style="margin:16px 0 6px">Piece move sounds</p><div class="plist snd">${Object.entries(SNDSETS).map(([k, v]) => `<button class="prow" data-snd="${k}" aria-pressed="${k === CFG.sset}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
   <p class="lab" style="margin:16px 0 6px">Check sound</p><div class="plist snd">${Object.entries(CHKS).map(([k, v]) => `<button class="prow" data-chk="${k}" aria-pressed="${k === CFG.chk}"><b>${v.n}</b>${v.d ? `<small>${v.d}</small>` : ''}</button>`).join('')}</div>
   <p class="note">Tap a sound to hear it. Music starts after your first tap (browser autoplay rule). Audio settings are saved on this device.</p>
-  <p class="note">Lichess sound sets by Enigmahack, from the Lichess project (lichess.org), AGPLv3+.</p>
+  <p class="note">Board tap and Lichess sound sets by Enigmahack, from the Lichess project (lichess.org), AGPLv3+.</p>
   <button class="btn" id="sCred" style="width:100%;margin-top:12px">Credits and licenses</button>`;
   else body = `<div class="tg2">${[['legal', 'Show legal moves', 'Dots on squares a piece can go to'], ['last', 'Highlight last move', ''], ['coords', 'Board coordinates', 'Ranks and files on the board'], ['anim', 'Animations', 'Master switch for all motion and card flights']].map(([k, n, d]) => `<button class="trow" data-t="${k}" aria-pressed="${!!CFG[k]}"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span><i class="sw2"></i></button>`).join('')}</div>
   <p class="lab" style="margin:14px 0 6px">Piece movement</p>${opts('sMv', [['off', 'Off'], ['light', 'Light'], ['impact', 'Impact']], CFG.mstyle)}
@@ -5943,17 +5943,18 @@ function openSettings(tab) {
 }
 const CREDITS = [
   ['Music', [
-    ['Menu: "Menu Music"', 'mrpoly', 'CC0 1.0', 'https://opengameart.org/content/menu-music'],
+    ['Menu music', 'Chess3 X DUEL!', 'Original', ''],
     ['Battle: "Final Sacrifice" loop, rearranged (sped to 160 BPM, A + B variation)', 'PlayOnLoop', 'CC BY 4.0', 'https://opengameart.org/content/nintendo-style-battle-music-loop-01'],
-    ['Low clock: "8-Bit Battle Loop"', 'Wolfgang_', 'CC0 1.0', 'https://opengameart.org/content/8-bit-battle-loop'],
-    ['Lessons: "Calm Tutorial"', 'Leif Hamilton (Leify)', 'CC BY 4.0', 'https://opengameart.org/content/calm-tutorial'],
-    ['Packs: "Funny Music Loop 02"', 'PlayOnLoop', 'CC BY 4.0', 'https://opengameart.org/content/nintendo-style-funny-music-loop-02'],
-    ['Shop: "Shop Theme"', 'Cleyton Kauffman', 'CC0 1.0', 'https://opengameart.org/content/shop-theme'],
-    ['Victory: "8-Bit Victory Loop"', 'Wolfgang_', 'CC0 1.0', 'https://opengameart.org/content/8-bit-victory-loop'],
-    ['Defeat: "Repeating Dream" (69 Game Over Jingles)', 'Devlin Bataric', 'CC BY 4.0', 'https://opengameart.org/content/69-game-over-jingles-pack'],
-    ['Pack reveal: "Victory Fanfare Short"', 'cynicmusic', 'CC0 1.0', 'https://opengameart.org/content/victory-fanfare-short']]],
+    ['Low clock music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Lessons music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Packs music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Shop music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Victory music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Defeat music', 'Chess3 X DUEL!', 'Original', ''],
+    ['Pack reveal music', 'Chess3 X DUEL!', 'Original', '']]],
   ['Sounds', [
-    ['Wood move sounds, Chime, Bell and Alert check sounds', 'Chess3 X DUEL!', 'Original', ''],
+    ['Chime, Bell and Alert check sounds; card, cannon and game-end sounds', 'Chess3 X DUEL!', 'Original', ''],
+    ['Board tap A and B (Lichess SFX move and capture, pitched down)', 'Enigmahack, Lichess project; modified', 'AGPLv3+', 'https://github.com/lichess-org/lila/tree/master/public/sound'],
     ['SFX, NES, Piano and Futuristic sound sets (unmodified)', 'Enigmahack, Lichess project', 'AGPLv3+', 'https://github.com/lichess-org/lila/tree/master/public/sound']]],
   ['Code and fonts', [
     ['chess.js 1.4.0', 'Jeff Hlywa', 'BSD-2-Clause', 'https://github.com/jhlywa/chess.js'],
@@ -6310,7 +6311,7 @@ const BGM_TRACKS = {
 };
 const BGM_LOOPS = { defeat: false };
 // tracks that must loop with no gap (beat-matched): played through Web Audio. Value = loop length in seconds
-const BGM_GAPLESS = { battle: 12 };
+const BGM_GAPLESS = { battle: 12, learn: 24, menu: 32, boss: 12, victory: 24, shop: 32, packs: 12 };
 class WALoop {
   constructor(url, len) { this.url = url; this.len = len; this._v = 1; this.paused = true; this.src = null; this.gn = null; this.loop = true; this.preload = 'auto'; }
   set volume(v) { this._v = v; if (this.gn) this.gn.gain.value = v; }
@@ -6389,7 +6390,8 @@ let AC = null;
 const acx = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; };
 // piece sound sets: move / capture / own check sound. 'beep' is the old synth
 const SNDSETS = {
-  wood: { n: 'Wood', d: 'Original wooden board clack (default)', dir: 'audio/sfx/wood', chk: 'chime' },
+  wood: { n: 'Board tap A', d: 'Low board tap (default)', dir: 'audio/sfx/tap-a', chk: 'chime' },
+  tapb: { n: 'Board tap B', d: 'Even lower board tap', dir: 'audio/sfx/tap-b', chk: 'chime' },
   lsfx: { n: 'Lichess SFX', d: 'Soft clicks from Lichess', dir: 'audio/sfx/lichess-sfx', chk: 'lsfx' },
   lnes: { n: 'Lichess NES', d: '8-bit console blips from Lichess', dir: 'audio/sfx/lichess-nes', chk: 'lnes' },
   lpiano: { n: 'Lichess Piano', d: 'Piano notes from Lichess', dir: 'audio/sfx/lichess-piano', chk: 'lpiano' },
@@ -6426,7 +6428,7 @@ function sndUrls() {
   else if (ck === 'beep') u.check = 'synth'; else u.check = null;
   return u;
 }
-function sndPreload() { const u = sndUrls(); Object.values(u).forEach(x => { if (x && x !== 'synth') sbuf(x); }); }
+function sndPreload() { const u = sndUrls(); Object.values(u).forEach(x => { if (x && x !== 'synth') sbuf(x); }); ['card', 'end', 'cannon'].forEach(k => sbuf('audio/sfx/ui/' + k + '.mp3')); }
 function playBuf(url, vol) {
   const ac = acx(); if (!ac) return false;
   if (ac.state === 'suspended') ac.resume();
@@ -6441,6 +6443,7 @@ function sfx(k) {
   const sv = Math.max(0, Math.min(1, +CFG.svol || 0));
   if (!CFG.sound || !sv) return;
   const u = sndUrls();
+  if (k === 'card' || k === 'end' || k === 'cannon') { playBuf('audio/sfx/ui/' + k + '.mp3', sv * 0.8); return; }
   if (k === 'check') { if (!u.check) return; if (u.check !== 'synth') { playBuf(u.check, sv * 0.8); return; } }
   else if ((k === 'move' || k === 'cap') && u[k]) { playBuf(u[k], sv); return; }
   try {
