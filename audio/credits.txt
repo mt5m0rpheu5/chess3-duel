@@ -1,15 +1,17 @@
 Chess3 X DUEL! ? in-game audio credits
 
-menu.mp3 (Menu Music) by mrpoly ? CC0 1.0 ? https://opengameart.org/content/menu-music
+menu.mp3 - original, synthesized for Chess3 X DUEL!
 battle.mp3 (Final Sacrifice - short loop) by PlayOnLoop - CC BY 4.0 - https://opengameart.org/content/nintendo-style-battle-music-loop-01 - sped to 160 BPM; 12 s loop of the trailer arrangement: the original phrase (A) then a variation (B) with added original chiptune arp, counter-melody, octave bass, chord stabs and drums
-boss.mp3 (8-Bit Battle Loop) by Wolfgang_ ? CC0 1.0 ? https://opengameart.org/content/8-bit-battle-loop
-learn.mp3 (Calm Tutorial) by Leif Hamilton (Leify) ? CC BY 4.0 ? https://opengameart.org/content/calm-tutorial
-packs.mp3 (Nintendo Style ? Funny Music Loop 02 / Chubby Cat short) by PlayOnLoop ? CC BY 4.0 ? https://opengameart.org/content/nintendo-style-funny-music-loop-02
-shop.mp3 (Shop Theme / Buy Something!) by Cleyton Kauffman ? CC0 1.0 ? https://opengameart.org/content/shop-theme ? https://soundcloud.com/cleytonkauffman
-victory.mp3 (8-Bit Victory Loop) by Wolfgang_ ? CC0 1.0 ? https://opengameart.org/content/8-bit-victory-loop
-defeat.mp3 (Game Over ? Repeating Dream, from 69 Game Over Jingles Pack) by Devlin Bataric ? CC BY 4.0 ? https://opengameart.org/content/69-game-over-jingles-pack
-reveal.mp3 (Victory Fanfare Short / Heavy_ConceptB) by cynicmusic ? CC0 1.0 ? https://opengameart.org/content/victory-fanfare-short ? http://cynicmusic.com http://pixelsphere.org
+boss.mp3 - original, synthesized for Chess3 X DUEL!
+learn.mp3 - original, synthesized for Chess3 X DUEL!
+packs.mp3 - original, synthesized for Chess3 X DUEL!
+shop.mp3 - original, synthesized for Chess3 X DUEL!
+victory.mp3 - original, synthesized for Chess3 X DUEL!
+defeat.mp3 - original, synthesized for Chess3 X DUEL!
+reveal.mp3 - original, synthesized for Chess3 X DUEL!
 
 Piece sounds (audio/sfx)
-sfx/wood/*, sfx/check/chime.mp3, bell.mp3, alert.mp3 - original, synthesized for Chess3 X DUEL! (no third-party material)
+sfx/check/chime.mp3, bell.mp3, alert.mp3, sfx/ui/* - original, synthesized for Chess3 X DUEL! (no third-party material)
+sfx/tap-a, sfx/tap-b - Lichess SFX move and capture by Enigmahack (https://github.com/lichess-org/lila, public/sound/sfx) - AGPLv3+. Modified: pitched down.
+sfx/wood/* - original, synthesized for Chess3 X DUEL! (no longer used)
 sfx/lichess-sfx, sfx/lichess-nes, sfx/lichess-piano, sfx/lichess-futuristic - by Enigmahack (https://github.com/Enigmahack), from the Lichess project lila (https://github.com/lichess-org/lila, public/sound/sfx, nes, piano, futuristic) - AGPLv3+ (https://www.gnu.org/licenses/agpl-3.0.html). Files renamed (Move/Capture/Check -> move/capture/check), otherwise unmodified. Source: https://github.com/lichess-org/lila/tree/master/public/sound
