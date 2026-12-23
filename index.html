@@ -127,6 +127,8 @@ div.card.back{padding:0}
 #hand.ready .card{box-shadow:0 0 0 2px var(--acc),0 8px 20px rgba(0,0,0,.4)}
 #hand .card:hover,#hand .card:focus-visible{z-index:5}
 body.ph #hand .card{bottom:-22px}
+#hand .card{touch-action:none}
+#hand .card.dragging{z-index:60!important;transition:none;cursor:grabbing}
 .hlab{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:13px;color:var(--mut);pointer-events:none}
 /* piles */
 .piles{display:flex;gap:10px;align-items:flex-start}
@@ -219,7 +221,7 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 .fly{position:absolute;left:0;top:0;z-index:50;pointer-events:none;transform-origin:50% 50%}
 .fly .card{box-shadow:0 20px 50px rgba(0,0,0,.6)}
 @media (max-width:720px){#top .seg{display:none}}
-@media (prefers-reduced-motion:reduce){#hand .card{transition:none}.think i{animation:none}}
+html.nomo #hand .card{transition:none}html.nomo .think i{animation:none}
 
 /* ---------- real cards, targeting, badges ---------- */
 .card.ci{background-size:100% 100%;background-repeat:no-repeat;background-color:#1c1829;padding:0;gap:0;display:block}
@@ -252,7 +254,7 @@ body.dk.lb #ctl .btn{padding:0 6px;font-size:14px}
 @keyframes dpCue{0%,55%,100%{transform:none}25%{transform:translate(6%,-14%) rotate(3deg)}}
 @keyframes dpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes dpTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){#dpop,#dpop .dk,#dpop .dk .top,#dpop .dlab,#dpop .dlab svg{animation:none!important;transition:none!important}}
+html.nomo #dpop,html.nomo #dpop .dk,html.nomo #dpop .dk .top,html.nomo #dpop .dlab,html.nomo #dpop .dlab svg{animation:none!important;transition:none!important}
 
 #cv{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(10,8,17,.86);padding:16px;overflow:auto}
 #cv.on{display:flex}
@@ -4130,7 +4132,8 @@ function cloudPull() {
   });
 }
 setTimeout(cloudPull, 400);
-const reduced = () => !CFG.anim || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The game ignores the phone's reduced-motion setting: only the in-game Animations switch turns motion off.
+const reduced = () => !CFG.anim;
 // 16x16 pixel sprites. o outline, l light, m mid, s shadow, a accent, e eye/visor, . empty
 const PX = {
 P: ["................", "................", "................", "................", "......oooo......", ".....ollllo.....", ".....olllmo.....", ".....ollmmo.....", "......oooo......", ".....oaaaao.....", "......olmo......", ".....ollmmo.....", "....olllmmso....", "...oooooooooo...", "...ollllmmsso...", "...oooooooooo..."],
@@ -4532,7 +4535,7 @@ function smnGhost(sq, c, t) {
   const R = sqEl(sq).getBoundingClientRect(), d = fxEl(`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px`, smnHtml(c, t, sq));
   const an = smnPlay(d.firstChild, 'attack'); an.onfinish = () => { smnPlay(d.firstChild, 'captured').onfinish = () => d.remove(); };
 }
-const smnStill = () => !CFG.anim || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smnStill = () => reduced();
 function smnPlay(pc, a, loop, delay = 0) {
   const sp = pc.querySelector('.sp'), ms = SMN_MS[a], n = ms.length, total = ms.reduce((s, v) => s + v, 0);
   sp.getAnimations().forEach(x => x.cancel());
@@ -4659,6 +4662,7 @@ function renderHand() {
     if (i === n - 1 && c.dataset.id === drawing) c.style.visibility = 'hidden';
     c.onmouseenter = () => { c.style.transform = `translateX(${o * step}px) translateY(-${cw * .22}px) rotate(${o * 4}deg)`; };
     c.onmouseleave = () => { c.style.transform = c.dataset.base; };
+    c.onpointerdown = e => cardDrag(e, c);
     c.onclick = () => openPreview(c.dataset.id);
     c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(c.dataset.id); } };
   });
@@ -4902,10 +4906,45 @@ async function releaseCard(c, f, W, spot, keep) {
   const grave = (c === S.side ? $('mGrave') : $('oGrave')).querySelector('.slot');
   await fly(f, W, spot, rel(grave.getBoundingClientRect()), 380, 0, 0); f.remove();
 }
-async function humanPlay(id) {
+// Drag-to-play: the drop square answers the card's first square pick. Off target cancels the play, nothing spent.
+// Cards with no square pick (and any later pick) behave as when tapped.
+function dropAsk(at, ask) {
+  let first = true;
+  return { opt: ask.opt, sq: (opts, o) => {
+    if (!first) return ask.sq(opts, o);
+    first = false;
+    if (!opts.includes(at)) return Promise.resolve(null);
+    const p = ask.sq(opts, o); tgtClick(at); return p;
+  } };
+}
+function cardDrag(e, card) {
+  if (e.button || drag || whyNot(card.dataset.id)) return;
+  const x = e.clientX, y = e.clientY, ac = new AbortController();
+  let moved = false;
+  const on = (type, fn) => card.addEventListener(type, fn, { signal: ac.signal });
+  const home = () => { ac.abort(); card.classList.remove('dragging'); card.style.transform = card.dataset.base; };
+  on('pointermove', ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    const dx = ev.clientX - x, dy = ev.clientY - y;
+    if (!moved) { if (Math.hypot(dx, dy) < 8) return; moved = true; card.classList.add('dragging'); }
+    card.style.transform = `translate(${dx}px,${dy}px) ${card.dataset.base}`;
+  });
+  on('pointerup', ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    home();
+    if (!moved) return;
+    // swallow the click that follows a drag, so the preview doesn't open
+    card.onclick = null; setTimeout(() => card.onclick = () => openPreview(card.dataset.id), 0);
+    const at = sqAt(ev.clientX, ev.clientY);
+    if (at) humanPlay(card.dataset.id, at);
+  });
+  on('pointercancel', ev => { if (ev.pointerId === e.pointerId) home(); });
+  card.setPointerCapture(e.pointerId);
+}
+async function humanPlay(id, at) {
   if (whyNot(id) || dpBusy) return;
   const c = S.side, d = DEF[id]; acting = true; renderPanels();
-  const plan = await d.pick(c, humanAsk);
+  const plan = await d.pick(c, at ? dropAsk(at, humanAsk) : humanAsk);
   if (!plan) { acting = false; renderPanels(); return; }
   if (S.puz && !puzCheck({ c: id, p: plan })) return;
   snapshot(); await runCard(c, id, plan, false);
@@ -5027,7 +5066,7 @@ async function skipExtra() {
 
 // ---------- move and capture animations (two styles: light, impact) ----------
 const FXL = document.createElement('div'); FXL.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden'; document.body.appendChild(FXL);
-const animStyle = k => (!CFG.anim || matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : (CFG[k] || 'light');
+const animStyle = k => reduced() ? 'off' : (CFG[k] || 'light');
 const rnd = (a, b) => a + Math.random() * (b - a);
 function fxEl(css, html) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;' + css; if (html) d.innerHTML = html; FXL.appendChild(d); return d; }
 function fxGo(d, kf, o) { const a = d.animate(kf, Object.assign({ fill: 'both' }, o)); a.onfinish = () => d.remove(); return a; }
@@ -5767,6 +5806,7 @@ function applyCfg() {
   const B = BOARDS.find(b => b.id === CFG.board) || BOARDS[0], r = document.documentElement.style;
   r.setProperty('--lt', B.lt); r.setProperty('--dk', B.dk); r.setProperty('--bf', B.bf);
   board.classList.toggle('nocoord', !CFG.coords);
+  document.documentElement.classList.toggle('nomo', reduced());
   if (S && g) render();
 }
 const scr = $('scr');
@@ -5808,7 +5848,7 @@ function menuBg(cv) {
   function fit() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(2, r.width * d); cv.height = Math.max(2, r.height * d); }
   fit(); const ro = new ResizeObserver(fit); ro.observe(cv);
   bgStop = () => { dead = true; ro.disconnect(); };
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || CFG.anim === false;
+  const still = () => reduced();
   function frame(now) {
     if (dead || !cv.isConnected) { ro.disconnect(); return; }
     const t = still() ? 4 : (now - t0) / 1000, w = cv.width, h = cv.height; U = Math.min(w, h * .75) / 360;
@@ -5868,7 +5908,7 @@ function menuBg(cv) {
     // light rays + motes
     x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 2; i++) { const a = (i ? 1 : -1) * (.22 + Math.sin(t * .18 + i * 2.1) * .12), cx = w / 2 + (i ? 1 : -1) * w * .06; g = x.createLinearGradient(cx, 0, cx + a * w * 1.3, h); g.addColorStop(0, 'rgba(255,214,110,.26)'); g.addColorStop(1, 'rgba(255,214,110,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(cx - w * .05, -10); x.lineTo(cx + a * w * 1.3 - w * .2, h); x.lineTo(cx + a * w * 1.3 + w * .2, h); x.lineTo(cx + w * .05, -10); x.fill(); }
-    motes.forEach(m => { m.y -= m.v * .016; if (m.y < 0) { m.y = 1; m.x = Math.random(); } x.fillStyle = `rgba(255,226,150,${.3 + .5 * Math.abs(Math.sin(t * 2 + m.s * 7))})`; x.fillRect((m.x + Math.sin(t + m.s * 9) * .01) * w, m.y * h, m.s * 3, m.s * 3); });
+    motes.forEach(m => { if (!still()) m.y -= m.v * .016; if (m.y < 0) { m.y = 1; m.x = Math.random(); } x.fillStyle = `rgba(255,226,150,${.3 + .5 * Math.abs(Math.sin(t * 2 + m.s * 7))})`; x.fillRect((m.x + Math.sin(t + m.s * 9) * .01) * w, m.y * h, m.s * 3, m.s * 3); });
     x.globalCompositeOperation = 'source-over';
     { const hm = cv.parentElement && cv.parentElement.querySelector('.home'); if (hm) { const rc = cv.getBoundingClientRect(), hr = hm.getBoundingClientRect(), k = w / rc.width, cx = (hr.left + hr.width / 2 - rc.left) * k, cy = (hr.top + hr.height / 2 - rc.top) * k, R0 = Math.max(hr.width, hr.height) * k * .6;
       const sg = x.createRadialGradient(cx, cy, R0 * .3, cx, cy, R0 * 1.35); sg.addColorStop(0, 'rgba(10,7,16,.55)'); sg.addColorStop(.6, 'rgba(10,7,16,.28)'); sg.addColorStop(1, 'rgba(10,7,16,0)'); x.fillStyle = sg; x.fillRect(0, 0, w, h); } }
