@@ -4241,7 +4241,7 @@ const freshX = () => ({ stun: [], nomove: [], klock: [], zone: [], decoy: [], ba
 let S, g, sel = null, legal = [], thinking = false, busy = false, reqId = 0, pend = null, hist = [], tgt = null;
 function fresh(side, level) {
   return { fen: new Chess().fen(), side, level, flip: side === 'b', layout: S?.layout || 'la', view: S?.view || 'dk',
-    log: [], last: null, phase: 'ready', clk: { w: CFG.tc[0] * 60000, b: CFG.tc[0] * 60000 }, inc: CFG.tc[1] * 1000, game: 0, over: null, n: 0,
+    log: [], last: null, phase: 'ready', clk: { w: CFG.tc[0] * 60000, b: CFG.tc[0] * 60000 }, inc: CFG.tc[1] * 1000, unl: !CFG.tc[0], game: 0, over: null, n: 0,
     cards: { w: mkSide(), b: mkSide() }, x: freshX(), rev: [{ fen: new Chess().fen(), x: JSON.stringify(freshX()), last: null, li: 0 }] };
 }
 const X = () => S.x;
@@ -4733,9 +4733,9 @@ function renderClocks() {
   const me = S.side, bot = me === 'w' ? 'b' : 'w', live = !S.over;
   for (const [id, c] of [['mClk', me], ['oClk', bot]]) {
     const el = $(id);
-    el.querySelector('b').textContent = S.sandbox ? '–' : fmt(S.clk[c]);
+    el.querySelector('b').textContent = S.sandbox ? '–' : S.unl ? '∞' : fmt(S.clk[c]);
     el.classList.toggle('on', live && g.turn() === c);
-    el.classList.toggle('low', S.clk[c] < 30000);
+    el.classList.toggle('low', !S.unl && S.clk[c] < 30000);
   }
   $('gclk').textContent = S.sandbox ? 'Practice' : 'Game ' + fmt(S.game);
 }
@@ -5314,9 +5314,9 @@ setInterval(() => {
   if (!S || S.over || !started) return;
   if (document.hidden || scr.classList.contains('on') || dpBusy) return;
   const c = g.turn();
-  if (!S.sandbox) { S.clk[c] -= dt; S.game += dt; }
-  if (!S.sandbox && !S.puz && S.n > 0 && (bgmState.mode === 'battle' || bgmState.mode === 'boss')) { const low = Math.min(S.clk.w, S.clk.b) <= 30000; const want = low ? 'boss' : 'battle'; if (bgmState.mode !== want) bgmPlay(want); }
-  if (S.clk[c] <= 0) { S.clk[c] = 0; endGame(c === S.side ? { h: 'Out of time', p: 'Your clock ran out. The bot wins.' } : { h: 'Out of time', p: "The bot's clock ran out. You win." }); }
+  if (!S.sandbox) { if (!S.unl) S.clk[c] -= dt; S.game += dt; }
+  if (!S.sandbox && !S.unl && !S.puz && S.n > 0 && (bgmState.mode === 'battle' || bgmState.mode === 'boss')) { const low = Math.min(S.clk.w, S.clk.b) <= 30000; const want = low ? 'boss' : 'battle'; if (bgmState.mode !== want) bgmPlay(want); }
+  if (!S.unl && S.clk[c] <= 0) { S.clk[c] = 0; endGame(c === S.side ? { h: 'Out of time', p: 'Your clock ran out. The bot wins.' } : { h: 'Out of time', p: "The bot's clock ran out. You win." }); }
   renderClocks();
 }, 200);
 let started = false;
@@ -5466,7 +5466,7 @@ function opts(id, list, cur) { return `<div class="opts" id="${id}">${list.map((
 function bindOpts(id, fn) { $(id).querySelectorAll('button').forEach(b => b.onclick = () => { $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }); }
 function newSheet() {
   let side = S.side, level = S.level;
-  ov.innerHTML = `<div class="dlg"><h2>New game</h2><p>${CFG.tc[0]} minutes each, plus ${CFG.tc[1]} seconds a move.</p><p class="lab">Play as</p>${opts('oSide', [['w', 'White'], ['b', 'Black'], ['x', 'Random']], side)}<p class="lab">Bot strength</p>${opts('oLvl', LV.map((l, i) => [String(i + 1), l]), String(level))}<button class="btn pri" id="go" style="width:100%">Start</button></div>`;
+  ov.innerHTML = `<div class="dlg"><h2>New game</h2><p>${CFG.tc[0] ? `${CFG.tc[0]} minutes each, plus ${CFG.tc[1]} seconds a move.` : 'No time limit.'}</p><p class="lab">Play as</p>${opts('oSide', [['w', 'White'], ['b', 'Black'], ['x', 'Random']], side)}<p class="lab">Bot strength</p>${opts('oLvl', LV.map((l, i) => [String(i + 1), l]), String(level))}<button class="btn pri" id="go" style="width:100%">Start</button></div>`;
   ov.classList.add('on');
   bindOpts('oSide', v => side = v); bindOpts('oLvl', v => level = +v);
   $('go').onclick = () => {
@@ -5775,7 +5775,7 @@ function gameMusic() {
   if (scr.classList.contains('on') || !S) return;
   if (S.over) return;
   if (S.sandbox || S.puz) { bgmPlay('learn'); return; }
-  bgmPlay(!S.puz && S.n > 0 && Math.min(S.clk.w, S.clk.b) <= 30000 ? 'boss' : 'battle');
+  bgmPlay(!S.puz && !S.unl && S.n > 0 && Math.min(S.clk.w, S.clk.b) <= 30000 ? 'boss' : 'battle');
 }
 function miniBoard(B, set, n) {
   let h = `<div class="mb" style="--lt:${B.lt};--dk:${B.dk};--bf:${B.bf}">`;
@@ -5967,7 +5967,7 @@ function openCredits() {
   scr.classList.add('on'); scr.scrollTop = 0; tabsFor('set');
   $('sBack').onclick = () => openSettings('audio');
 }
-const TCS = [['Bullet', [[1, 0], [2, 1]]], ['Blitz', [[3, 2], [5, 2]]], ['Rapid', [[10, 0], [15, 10]]]];
+const TCS = [['Bullet', [[1, 0], [2, 1]]], ['Blitz', [[3, 2], [5, 2]]], ['Rapid', [[10, 0], [15, 10]]], ['Casual', [[0, 0]]]];
 function startGame(side, level) {
   RV = null; GEN++;
   bgmPlay('battle');
@@ -5984,7 +5984,7 @@ function openPlay() {
   <button class="mode" disabled><b>Casual online</b><small>Play a stranger, no rating</small><em>Soon</em></button>
   <button class="mode" disabled><b>Ranked</b><small>Climb with our own Elo rating</small><em>Soon</em></button>
   <button class="mode" disabled><b>Play a friend</b><small>Send a link to challenge</small><em>Soon</em></button></div>
-  <p class="lab">Time control</p>${TCS.map(([n, l]) => `<div class="tcr"><span>${n}</span>${l.map(t => `<button class="tcb" data-tc="${t.join('+')}" aria-pressed="${t.join('+') === tcs}">${t[0]} + ${t[1]}</button>`).join('')}</div>`).join('')}
+  <p class="lab">Time control</p>${TCS.map(([n, l]) => `<div class="tcr"><span>${n}</span>${l.map(t => `<button class="tcb" data-tc="${t.join('+')}" aria-pressed="${t.join('+') === tcs}">${t[0] ? `${t[0]} + ${t[1]}` : 'Unlimited'}</button>`).join('')}</div>`).join('')}
   <p class="lab">Play as</p>${opts('pSide', [['w', 'White'], ['x', 'Random'], ['b', 'Black']], CFG.side)}
   <p class="lab">Bot strength</p>${opts('pLvl', LV.map((l, i) => [String(i + 1), l]), String(CFG.level))}
   <button class="btn pri" id="pGo" style="width:100%;font-size:18px">Start game</button></div>`;
