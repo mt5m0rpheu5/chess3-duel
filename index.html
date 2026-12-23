@@ -4594,7 +4594,7 @@ function renderBoard() {
     el.classList.toggle('sel', n === sel);
     el.setAttribute('aria-label', sqLabel(n, p)); el.tabIndex = n === kb ? 0 : -1;
     el.classList.toggle('chk', !!(g.inCheck() && p && p.type === 'k' && p.color === g.turn()));
-    el.querySelectorAll('.pc,.dot,.ring,.bgs,.gh,.tp,.tgm').forEach(e => e.remove());
+    el.querySelectorAll('.pc,.dot,.ring,.bgs,.gh,.tp,.tgm,.chargehalo').forEach(e => e.remove());
     if (p && isSmn(n, p)) {
       el.insertAdjacentHTML('beforeend', smnHtml(p.color, p.type, n));
       smnShow(el.lastElementChild, n);
@@ -5198,7 +5198,7 @@ async function cannonFire(c) {
 async function beginTurn(c) {
   const x = X(), z = S.cards[c];
   if (S.tb !== S.n) {
-  if (x.fire.some(f => f.c === c)) { x.fire = x.fire.filter(f => f.c !== c); FIRING = c; S.fen = g.fen(); render(); await cannonFire(c); FIRING = null; S.fen = g.fen(); renderBoard(); }
+  if (x.fire.some(f => f.c === c)) { x.fire = x.fire.filter(f => f.c !== c); x.nomove = x.nomove.filter(r => !(r.card === 'light-cannon' && r.c === c)); FIRING = c; S.fen = g.fen(); render(); await cannonFire(c); FIRING = null; S.fen = g.fen(); renderBoard(); }
   if (x.bdp && x.bdp.c === c) {
     const d = x.bdp; x.bdp = null;
     if (g.get(d.sq) && g.get(d.sq).type === 'n' && g.get(d.sq).color === c) {
